@@ -183,7 +183,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         },
         closingTitle: 'სამემკვიდრეო დავები - GLC Law Company',
         closingNote:
-          '**GLC Law Company**-ის ადვოკატები დაგეხმარებიან სამემკვდირეო დავის წარმატებით დასრულებაში, ანდერძის შემოწმებიდან სასამართლოში წარმომადგენლობამდე.\n\nკონსულტაციისთვის დაჯავშნეთ თქვენი ადგილი ან გადაუდებელი აუცილებლობის შემთხვევაში მოგვმართეთ ცხელ ხაზზე: +995 599 27 77 74.',
+          '**GLC Law Company**-ის ადვოკატები დაგეხმარებიან [საოჯახო და მემკვიდრეობითი სამართლის](/practice-areas/family-law) დავების წარმატებით დასრულებაში, ანდერძის შემოწმებიდან სასამართლოში წარმომადგენლობამდე, ასევე სამემკვიდრეო [უძრავი ქონების](/practice-areas/real-estate-law) რეგისტრაციასა და გარიგებების სამართლებრივ თანხლებაში.\n\nკონსულტაციისთვის დაჯავშნეთ თქვენი ადგილი, იხილეთ [როგორ შევარჩიოთ იურიდიული კომპანია](/blogs/rogor-shevarchioth-iuridiuli-kompania) ან გადაუდებელი აუცილებლობის შემთხვევაში მოგვმართეთ ცხელ ხაზზე: +995 599 27 77 74.',
       },
       ENG: {
         intro:
@@ -243,7 +243,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         },
         closingTitle: 'Inheritance Cases - GLC Law Company',
         closingNote:
-          'The lawyers of **GLC Law Company** handle inheritance cases from Batumi and assist with both notary procedures and court proceedings, from will verification to courtroom representation.\n\nFor a consultation call +995 599 27 77 74. If you cannot afford a lawyer, contact the [Legal Aid Service](https://www.legalaid.ge). This article is general information, not legal advice.',
+          'The lawyers of **GLC Law Company** handle [family and inheritance law](/practice-areas/family-law) cases from Batumi and assist with both notary procedures and court proceedings, from will verification to courtroom representation and inherited [real estate registration](/practice-areas/real-estate-law).\n\nFor a consultation call +995 599 27 77 74 or read our guide on [how to choose a law firm in Georgia](/blogs/rogor-shevarchioth-iuridiuli-kompania). If you cannot afford a lawyer, contact the [Legal Aid Service](https://www.legalaid.ge). This article is general information, not legal advice.',
       },
       RUS: {
         intro:
@@ -303,7 +303,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         },
         closingTitle: 'Наследственные споры - GLC Law Company',
         closingNote:
-          'Адвокаты **GLC Law Company** ведут наследственные дела из Батуми и помогают на каждом этапе, от проверки завещания и нотариальных процедур до представительства в суде.\n\nДля консультации звоните по горячей линии: +995 599 27 77 74. Если нанять адвоката нет возможности, обратитесь в [Службу юридической помощи](https://www.legalaid.ge). Статья носит общий информационный характер и не заменяет консультацию юриста.',
+          'Адвокаты **GLC Law Company** ведут дела по [семейному и наследственному праву](/practice-areas/family-law) из Батуми и помогают на каждом этапе, от проверки завещания и нотариальных процедур до представительства в суде и оформления унаследованной [недвижимости](/practice-areas/real-estate-law).\n\nДля консультации звоните по горячей линии: +995 599 27 77 74, либо ознакомьтесь со статьей [как выбрать юридическую компанию](/blogs/rogor-shevarchioth-iuridiuli-kompania). Если нанять адвоката нет возможности, обратитесь в [Службу юридической помощи](https://www.legalaid.ge). Статья носит общий информационный характер и не заменяет консультацию юриста.',
       },
       TUR: {
         intro:
@@ -363,7 +363,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         },
         closingTitle: 'Miras Davaları - GLC Law Company',
         closingNote:
-          "**GLC Law Company** avukatları miras davalarına Batum'dan bakıyor ve vasiyetnamenin incelenmesinden noter işlemlerine ve mahkeme temsiline kadar her aşamada destek veriyor.\n\nDanışmak için +995 599 27 77 74 numarasını arayın. Avukat tutamıyorsanız [Hukuki Yardım Servisi](https://www.legalaid.ge) sayfasına başvurabilirsiniz. Bu yazı genel bilgi niteliğindedir, hukuki tavsiye yerine geçmez.",
+          "**GLC Law Company** avukatları Batum'dan [aile ve miras hukuku](/practice-areas/family-law) davalarına bakıyor ve vasiyetnamenin incelenmesinden noter işlemlerine, mahkeme temsiline ve miras kalan [gayrimenkullerin tapu tesciline](/practice-areas/real-estate-law) kadar her aşamada destek veriyor.\n\nDanışmak için +995 599 27 77 74 numarasını arayın veya [hukuk şirketi nasıl seçilir](/blogs/rogor-shevarchioth-iuridiuli-kompania) rehberimizi inceleyin. Avukat tutamıyorsanız [Hukuki Yardım Servisi](https://www.legalaid.ge) sayfasına başvurabilirsiniz. Bu yazı genel bilgi niteliğindedir, hukuki tavsiye yerine geçmez.",
       },
     },
   },
@@ -446,7 +446,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         ],
         closingTitle: 'დასკვნა - GLC Law Company',
         closingNote:
-          '**GLC Law Company** არის საქართველოში, კერძოდ, ბათუმში დაფუძნებული იურიდიული კომპანია, რომელიც ცნობილია პროფესიონალიზმით, ეფექტური წარმომადგენლობით და დიდი გამოცდილებით იურიდიულ სფეროში.\n\nკომპანიას აქვს როგორც ადგილობრივი, ისე საერთაშორისო გამოცდილება და სპეციალიზდება სამართლის ყველა მიმართულებით: სისხლის სამართალი, სამოქალაქო და ბიზნეს სამართალი, ადმინისტრაციული სამართალი, საოჯახო და მემკვიდრეობითი დავები თუ სხვა.\n\nჩვენთვის გადამწყვეტია თქვენი ინტერესების ეფექტურად დაცვა, რადგან თქვენი გამარჯვება ჩვენი გამარჯვებაცაა. ინდივიდუალური სამართლებრივი სტრატეგიით გამარჯვების მოსაპოვებლად დაჯავშნეთ კონსულტაცია ან დაგვიკავშირდით ცხელ ხაზზე: +995 599 27 77 94.',
+          '**GLC Law Company** არის საქართველოში, კერძოდ, ბათუმში დაფუძნებული იურიდიული კომპანია, რომელიც ცნობილია პროფესიონალიზმით, ეფექტური წარმომადგენლობით და დიდი გამოცდილებით იურიდიულ სფეროში.\n\nკომპანიას აქვს როგორც ადგილობრივი, ისე საერთაშორისო გამოცდილება და სპეციალიზდება სამართლის ყველა მიმართულებით: [სისხლის სამართალი](/practice-areas/criminal-defense), [ბიზნეს და კორპორაციული სამართალი](/practice-areas/corporate-law), [უძრავი ქონება და სახელშეკრულებო სამართალი](/practice-areas/real-estate-law), [საოჯახო და მემკვიდრეობითი დავები](/practice-areas/family-law) (ასევე იხილეთ გზამკვლევი [მემკვიდრეობის მიღებისა და ანდერძის შესახებ](/blogs/inheritance-and-wills-in-georgia)).\n\nჩვენთვის გადამწყვეტია თქვენი ინტერესების ეფექტურად დაცვა, რადგან თქვენი გამარჯვება ჩვენი გამარჯვებაცაა. ინდივიდუალური სამართლებრივი სტრატეგიით გამარჯვების მოსაპოვებლად დაჯავშნეთ კონსულტაცია ან დაგვიკავშირდით ცხელ ხაზზე: +995 599 27 77 94.',
         faq: {
           title: 'ხშირად დასმული კითხვები',
           items: [
@@ -540,7 +540,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         ],
         closingTitle: 'Conclusion - GLC Law Company',
         closingNote:
-          '**GLC Law Company** is a law firm founded in Batumi, Georgia, recognized for professionalism, decisive courtroom advocacy, and deep legal experience.\n\nWith both domestic and international practice across criminal, civil, corporate, administrative, family, and inheritance law, our team prioritizes protecting your interests because your victory is our victory. At GLC Law Company, the first conversation starts with your goal, not with a price. Call +995 599 27 77 94 to schedule a consultation.',
+          '**GLC Law Company** is a law firm founded in Batumi, Georgia, recognized for professionalism, decisive courtroom advocacy, and deep legal experience.\n\nWith both domestic and international practice across [criminal defense](/practice-areas/criminal-defense), [business and corporate law](/practice-areas/corporate-law), [real estate and contract law](/practice-areas/real-estate-law), and [family and inheritance disputes](/practice-areas/family-law) (see also our guide on [inheritance and wills in Georgia](/blogs/inheritance-and-wills-in-georgia)), our team prioritizes protecting your interests because your victory is our victory. At GLC Law Company, the first conversation starts with your goal, not with a price. Call +995 599 27 77 94 to schedule a consultation.',
         faq: {
           title: 'Frequently Asked Questions',
           items: [
@@ -634,7 +634,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         ],
         closingTitle: 'Заключение - GLC Law Company',
         closingNote:
-          '**GLC Law Company** - юридическая компания, основанная в Батуми, известная профессионализмом, результативным представительством и многолетним опытом.\n\nКомпания обладает как местной, так и международной практикой во всех ключевых отраслях права: уголовном, гражданском, корпоративном, административном, семейном и наследственном. В GLC Law Company первую беседу мы начинаем с вашей цели, а не с цены. Для консультации звоните по горячей линии: +995 599 27 77 94.',
+          '**GLC Law Company** - юридическая компания, основанная в Батуми, известная профессионализмом, результативным представительством и многолетним опытом.\n\nКомпания обладает как местной, так и международной практикой во всех ключевых отраслях права: [уголовное право](/practice-areas/criminal-defense), [корпоративное и бизнес-право](/practice-areas/corporate-law), [недвижимость и договорное право](/practice-areas/real-estate-law), а также [семейное и наследственное право](/practice-areas/family-law) (см. также статью о [наследстве и завещании в Грузии](/blogs/inheritance-and-wills-in-georgia)). В GLC Law Company первую беседу мы начинаем с вашей цели, а не с цены. Для консультации звоните по горячей линии: +995 599 27 77 94.',
         faq: {
           title: 'Часто задаваемые вопросы',
           items: [
@@ -728,7 +728,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
         ],
         closingTitle: 'Sonuç - GLC Law Company',
         closingNote:
-          "**GLC Law Company**, Gürcistan'ın Batum şehrinde kurulmuş olup profesyonelliği, etkili temsili ve köklü hukuk deneyimiyle tanınmaktadır.\n\nCeza, medeni, şirketler, idare, aile ve miras hukuku dahil tüm temel alanlarda yerel ve uluslararası deneyime sahip olan ekibimiz, başarınızı kendi başarısı olarak görür. İlk görüşmeye fiyatla değil, sizin hedefinizle başlıyoruz. Danışmak için +995 599 27 77 94 numarasını arayın.",
+          "**GLC Law Company**, Gürcistan'ın Batum şehrinde kurulmuş olup profesyonelliği, etkili temsili ve köklü hukuk deneyimiyle tanınmaktadır.\n\n[Ceza hukuku](/practice-areas/criminal-defense), [şirketler ve iş hukuku](/practice-areas/corporate-law), [gayrimenkul ve sözleşme hukuku](/practice-areas/real-estate-law) ile [aile ve miras hukuku](/practice-areas/family-law) dahil tüm temel alanlarda yerel ve uluslararası deneyime sahip olan ekibimiz (ayrıca [Gürcistan'da miras ve vasiyetname](/blogs/inheritance-and-wills-in-georgia) rehberimize bakabilirsiniz), başarınızı kendi başarısı olarak görür. İlk görüşmeye fiyatla değil, sizin hedefinizle başlıyoruz. Danışmak için +995 599 27 77 94 numarasını arayın.",
         faq: {
           title: 'Sıkça Sorulan Sorular',
           items: [

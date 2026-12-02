@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { Mail, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '@/src/context/LanguageContext';
+import { BLOG_POSTS_DETAIL } from '@/src/data/blogsData';
 import ConsultationModal from '@/src/components/common/ConsultationModal';
 import { scrollToSection } from '@/src/utils/scrollToSection';
 
@@ -39,7 +40,7 @@ function TikTokIcon({ className = 'w-4 h-4' }: { className?: string }) {
 const PHRASES = Array(8).fill(null);
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { amount: 0.1, once: true });
@@ -86,6 +87,71 @@ export default function Footer() {
     { name: t.nav.blogs, to: '/blogs', sectionId: null as string | null },
     { name: t.nav.contact, to: '/#contact', sectionId: 'contact' },
   ];
+
+  const practiceLinks = [
+    {
+      to: '/practice-areas/criminal-defense',
+      label:
+        language === 'GEO'
+          ? 'სისხლის სამართალი და დაცვა'
+          : language === 'RUS'
+            ? 'Уголовное право и защита'
+            : language === 'TUR'
+              ? 'Ceza Hukuku ve Savunma'
+              : 'Criminal Defense Law',
+    },
+    {
+      to: '/practice-areas/family-law',
+      label:
+        language === 'GEO'
+          ? 'საოჯახო და მემკვიდრეობითი სამართალი'
+          : language === 'RUS'
+            ? 'Семейное и наследственное право'
+            : language === 'TUR'
+              ? 'Aile ve Miras Hukuku'
+              : 'Family & Inheritance Law',
+    },
+    {
+      to: '/practice-areas/real-estate-law',
+      label:
+        language === 'GEO'
+          ? 'უძრავი ქონება და სახელშეკრულებო სამართალი'
+          : language === 'RUS'
+            ? 'Недвижимость и договорное право'
+            : language === 'TUR'
+              ? 'Gayrimenkul ve Sözleşme Hukuku'
+              : 'Real Estate & Contract Law',
+    },
+    {
+      to: '/practice-areas/corporate-law',
+      label:
+        language === 'GEO'
+          ? 'ბიზნესი და კორპორაციული სამართალი'
+          : language === 'RUS'
+            ? 'Корпоративное и бизнес-право'
+            : language === 'TUR'
+              ? 'İş ve Şirketler Hukuku'
+              : 'Business & Corporate Law',
+    },
+  ];
+
+  const practiceHeading =
+    language === 'GEO'
+      ? 'სამართლის სფეროები'
+      : language === 'RUS'
+        ? 'Направления практики'
+        : language === 'TUR'
+          ? 'Uzmanlık Alanları'
+          : 'Practice Areas';
+
+  const publicationsHeading =
+    language === 'GEO'
+      ? 'სამართლებრივი პუბლიკაციები'
+      : language === 'RUS'
+        ? 'Правовые публикации'
+        : language === 'TUR'
+          ? 'Hukuki Yayınlar'
+          : 'Legal Publications';
 
   return (
     <footer
@@ -295,6 +361,45 @@ export default function Footer() {
             >
               <Mail className="w-5 h-5" />
             </a>
+          </div>
+        </div>
+
+        {/* ================= 2.5 PRACTICE AREAS & LEGAL PUBLICATIONS INTERNAL LINKS ================= */}
+        <div className="py-8 sm:py-10 border-b border-white/[0.08] grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-[#D3AF37] mb-3">
+              {practiceHeading}
+            </h3>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+              {practiceLinks.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="text-xs sm:text-sm text-gray-300 hover:text-[#D3AF37] transition-colors inline-flex items-center min-h-[36px]"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-[#D3AF37] mb-3">
+              {publicationsHeading}
+            </h3>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+              {BLOG_POSTS_DETAIL.map((post) => (
+                <li key={post.slug}>
+                  <Link
+                    to={`/blogs/${post.slug}`}
+                    className="text-xs sm:text-sm text-gray-300 hover:text-[#D3AF37] transition-colors inline-flex items-center min-h-[36px] leading-snug"
+                  >
+                    {post.title[language] || post.title.GEO}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

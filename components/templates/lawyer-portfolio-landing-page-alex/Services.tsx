@@ -95,6 +95,30 @@ const servicesData: ServiceItem[] = [
       },
     ],
   },
+  {
+    id: 'corporate-law',
+    categoryNumber: '04.',
+    categoryName: 'Business & Corporate Law',
+    title: 'Corporate Governance, M&A & Commercial Contracts',
+    bullets: [
+      'Entity incorporation, restructuring & partner agreements',
+      'M&A transactions, commercial contracts & legal audit',
+      'Corporate dispute resolution and arbitration advocacy',
+    ],
+    tags: ['Corporate Law', 'M&A Transactions', 'Commercial Disputes'],
+    detailedOverview:
+      'Advising founders, executives, and international investors on corporate structuring, complex commercial transactions, regulatory compliance, and high-stakes shareholder disputes across Georgia.',
+    images: [
+      {
+        url: '/corporate.webp',
+        caption: 'Corporate Structuring & Strategic Counsel',
+      },
+      {
+        url: '/TEMPLE0.webp',
+        caption: 'Commercial Transactions & Governance',
+      },
+    ],
+  },
 ];
 
 export default function Services() {
@@ -301,6 +325,7 @@ export default function Services() {
                         <Link
                           to={`/practice-areas/${service.id}`}
                           onClick={(e) => e.stopPropagation()}
+                          aria-label={`${t.aboutMe?.exploreBtn || 'ვრცლად'} — ${service.title}`}
                           className="saas-btn-gold px-[clamp(14px,1.1vw,20px)] py-[clamp(7px,0.75vh,11px)] rounded-md text-xs sm:text-sm font-['Antonio'] font-bold text-[#0C0C0D] tracking-wider uppercase inline-flex items-center gap-1.5 cursor-pointer shadow-[0_2px_12px_rgba(211,175,55,0.2)]"
                         >
                           <span>{t.aboutMe?.exploreBtn || 'ვრცლად'}</span>

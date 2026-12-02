@@ -351,7 +351,7 @@ function staticPrerenderPlugin(): Plugin {
 
       const routes: StaticRouteSpec[] = [
         {
-          outFile: 'practice-areas/criminal-defense/index.html',
+          outFile: 'practice-areas/criminal-defense.html',
           canonicalPath: '/practice-areas/criminal-defense',
           title: 'სისხლის სამართალი და დაცვა | GLC Law Company',
           description:
@@ -388,7 +388,7 @@ function staticPrerenderPlugin(): Plugin {
           }),
         },
         {
-          outFile: 'practice-areas/family-law/index.html',
+          outFile: 'practice-areas/family-law.html',
           canonicalPath: '/practice-areas/family-law',
           title: 'საოჯახო და მემკვიდრეობითი სამართალი | GLC Law Company',
           description:
@@ -425,7 +425,7 @@ function staticPrerenderPlugin(): Plugin {
           }),
         },
         {
-          outFile: 'practice-areas/real-estate-law/index.html',
+          outFile: 'practice-areas/real-estate-law.html',
           canonicalPath: '/practice-areas/real-estate-law',
           title: 'უძრავი ქონება და სახელშეკრულებო სამართალი | GLC Law Company',
           description:
@@ -462,7 +462,7 @@ function staticPrerenderPlugin(): Plugin {
           }),
         },
         {
-          outFile: 'practice-areas/corporate-law/index.html',
+          outFile: 'practice-areas/corporate-law.html',
           canonicalPath: '/practice-areas/corporate-law',
           title: 'ბიზნესი და კორპორაციული სამართალი | GLC Law Company',
           description:
@@ -499,7 +499,7 @@ function staticPrerenderPlugin(): Plugin {
           }),
         },
         {
-          outFile: 'blogs/index.html',
+          outFile: 'blogs.html',
           canonicalPath: '/blogs',
           title: 'სამართლებრივი პუბლიკაციები და ბლოგი | GLC Law Company',
           description:
@@ -593,8 +593,16 @@ function staticPrerenderPlugin(): Plugin {
             });
           }
 
+          const siblingBlogLinks = blogs
+            .filter((other) => other.slug !== b.slug)
+            .map(
+              (other) =>
+                `<a href="/blogs/${other.slug}" style="color:#E5E7EB;text-decoration:none">${escapeHtmlAttr(other.title)}</a>`
+            )
+            .join('');
+
           return {
-            outFile: `blogs/${b.slug}/index.html`,
+            outFile: `blogs/${b.slug}.html`,
             canonicalPath: `/blogs/${b.slug}`,
             title: `${b.title} | GLC Law Company`,
             description: b.excerpt,
@@ -606,8 +614,7 @@ function staticPrerenderPlugin(): Plugin {
               heading: escapeHtmlAttr(b.title),
               summary: escapeHtmlAttr(b.excerpt),
               bgColor: '#0C0D0D',
-              navLinksHtml:
-                '<a href="/blogs" style="color:#D3AF37;text-decoration:none;font-weight:600">ყველა პუბლიკაცია</a><a href="/" style="color:#E5E7EB;text-decoration:none">მთავარი</a>',
+              navLinksHtml: `<a href="/blogs" style="color:#D3AF37;text-decoration:none;font-weight:600">ყველა პუბლიკაცია</a><a href="/" style="color:#E5E7EB;text-decoration:none">მთავარი</a><a href="/practice-areas/criminal-defense" style="color:#E5E7EB;text-decoration:none">სისხლის სამართალი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a>${siblingBlogLinks}`,
             }),
           };
         }),
@@ -630,6 +637,13 @@ function staticPrerenderPlugin(): Plugin {
         fs.writeFileSync(targetPath, renderRouteHtml(templateHtml, spec), 'utf-8');
       }
 
+      const homeBlogLinks = blogs
+        .map(
+          (b) =>
+            `<a href="/blogs/${b.slug}" style="color:#E5E7EB;text-decoration:none">${escapeHtmlAttr(b.title)}</a>`
+        )
+        .join('');
+
       const homeSsr = buildCriticalDarkHeroHtml({
         eyebrow: 'GLC LAW COMPANY · ADVOCATE GIORGI GUBELADZE',
         heading: 'GLC Law Company | ადვოკატი გიორგი გუბელაძე - ბათუმი და თბილისი',
@@ -637,7 +651,7 @@ function staticPrerenderPlugin(): Plugin {
           '21+ წლიანი გამოცდილება სისხლის, სამოქალაქო, ადმინისტრაციულ, ბიზნეს და საოჯახო სამართალში.',
         bgColor: '#0B0B0D',
         navLinksHtml:
-          '<a href="/practice-areas/criminal-defense" style="color:#D3AF37;text-decoration:none;font-weight:600">სისხლის სამართალი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a><a href="/blogs" style="color:#E5E7EB;text-decoration:none">ბლოგი</a>',
+          `<a href="/practice-areas/criminal-defense" style="color:#D3AF37;text-decoration:none;font-weight:600">სისხლის სამართალი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a><a href="/blogs" style="color:#E5E7EB;text-decoration:none">ბლოგი</a>${homeBlogLinks}`,
       });
       const updatedIndex = templateHtml.replace(
         /<div id="root"[^>]*><\/div>/,
