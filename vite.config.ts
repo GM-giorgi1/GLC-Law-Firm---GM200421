@@ -39,6 +39,14 @@ interface ParsedBlogFaq {
   answer: string;
 }
 
+interface ParsedBlogSection {
+  heading: string;
+  statuteRef?: string;
+  body: string[];
+  listItems: string[];
+  bodyAfterList: string[];
+}
+
 interface ParsedBlogMeta {
   slug: string;
   category: string;
@@ -47,7 +55,13 @@ interface ParsedBlogMeta {
   image: string;
   publishedDate?: string;
   schemaType: 'BlogPosting' | 'NewsArticle';
+  intro: string;
+  sections: ParsedBlogSection[];
+  faqTitle?: string;
   faqs: ParsedBlogFaq[];
+  closingTitle?: string;
+  closingNote?: string;
+  statutorySummary?: string;
 }
 
 function stripMarkdownPlain(text: string): string {
@@ -58,13 +72,13 @@ function stripMarkdownPlain(text: string): string {
     .trim();
 }
 
-function extractBracketBlock(source: string, openBracketIndex: number): string {
+function extractDelimitedBlock(source: string, openIndex: number, openChar: string, closeChar: string): string {
   let depth = 0;
   let inSingle = false;
   let inDouble = false;
   let escaped = false;
 
-  for (let i = openBracketIndex; i < source.length; i++) {
+  for (let i = openIndex; i < source.length; i++) {
     const ch = source[i];
     if (escaped) {
       escaped = false;
@@ -84,15 +98,92 @@ function extractBracketBlock(source: string, openBracketIndex: number): string {
     }
     if (inSingle || inDouble) continue;
 
-    if (ch === '[') depth++;
-    else if (ch === ']') {
+    if (ch === openChar) depth++;
+    else if (ch === closeChar) {
       depth--;
       if (depth === 0) {
-        return source.slice(openBracketIndex + 1, i);
+        return source.slice(openIndex + 1, i);
       }
     }
   }
   return '';
+}
+
+function extractBracketBlock(source: string, openBracketIndex: number): string {
+  return extractDelimitedBlock(source, openBracketIndex, '[', ']');
+}
+
+function extractObjectBlock(source: string, openBraceIndex: number): string {
+  return extractDelimitedBlock(source, openBraceIndex, '{', '}');
+}
+
+function splitTopLevelObjects(arrayBody: string): string[] {
+  const objects: string[] = [];
+  let inSingle = false;
+  let inDouble = false;
+  let escaped = false;
+  let depth = 0;
+  let start = -1;
+
+  for (let i = 0; i < arrayBody.length; i++) {
+    const ch = arrayBody[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (!inDouble && ch === "'") {
+      inSingle = !inSingle;
+      continue;
+    }
+    if (!inSingle && ch === '"') {
+      inDouble = !inDouble;
+      continue;
+    }
+    if (inSingle || inDouble) continue;
+
+    if (ch === '{') {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0 && start !== -1) {
+        objects.push(arrayBody.slice(start + 1, i));
+        start = -1;
+      }
+    }
+  }
+
+  return objects;
+}
+
+function decodeJsStringLiteral(raw: string): string {
+  return raw
+    .replace(/\\n/g, '\n')
+    .replace(/\\(['"\\])/g, '$1');
+}
+
+function extractStringField(block: string, fieldName: string): string | undefined {
+  const regex = new RegExp(`${fieldName}:\\s*(['"])((?:\\\\.|(?!\\1).)*)\\1`);
+  const match = block.match(regex);
+  return match ? decodeJsStringLiteral(match[2]) : undefined;
+}
+
+function extractStringArray(block: string, fieldName: string): string[] {
+  const regex = new RegExp(`${fieldName}:\\s*\\[`);
+  const match = block.match(regex);
+  if (!match || match.index === undefined) return [];
+  const openIdx = match.index + match[0].length - 1;
+  const arrContent = extractBracketBlock(block, openIdx);
+  const items: string[] = [];
+  const strRegex = /(['"])((?:\\.|(?!\1).)*)\1/g;
+  for (const m of arrContent.matchAll(strRegex)) {
+    items.push(decodeJsStringLiteral(m[2]));
+  }
+  return items;
 }
 
 function parseBlogsFromSource(rootDir: string): ParsedBlogMeta[] {
@@ -114,43 +205,82 @@ function parseBlogsFromSource(rootDir: string): ParsedBlogMeta[] {
     const categoryMatch = block.match(/category:\s*['"]([^'"]+)['"]/);
     const publishedDateMatch = block.match(/publishedDate:\s*['"]([^'"]+)['"]/);
     const schemaTypeMatch = block.match(/schemaType:\s*['"](BlogPosting|NewsArticle)['"]/);
-    const geoTitleMatch = block.match(/title:\s*\{[\s\S]*?GEO:\s*['"]([^'"]+)['"]/);
-    const geoExcerptMatch = block.match(/excerpt:\s*\{[\s\S]*?GEO:\s*['"]([^'"]+)['"]/);
+    const geoTitleMatch = block.match(/title:\s*\{[\s\S]*?GEO:\s*(['"])((?:\\.|(?!\1).)*)\1/);
+    const geoExcerptMatch = block.match(/excerpt:\s*\{[\s\S]*?GEO:\s*(['"])((?:\\.|(?!\1).)*)\1/);
     const ogImageMatch = block.match(/ogImage:\s*['"]([^'"]+)['"]/);
     const imageMatch = ogImageMatch || block.match(/image:\s*['"]([^'"]+)['"]/);
 
-    const faqs: ParsedBlogFaq[] = [];
-    const geoHeaderMatch = block.match(/GEO:\s*\{[\s\S]*?faq:\s*\{[\s\S]*?items:\s*\[/);
-    if (geoHeaderMatch && geoHeaderMatch.index !== undefined) {
-      const openIdx = geoHeaderMatch.index + geoHeaderMatch[0].length - 1;
-      const faqItemsBlock = extractBracketBlock(block, openIdx);
-      const itemRegex = /question:\s*(['"])((?:\\.|(?!\1).)*)\1\s*,\s*answer:\s*\[/g;
-      for (const itemMatch of faqItemsBlock.matchAll(itemRegex)) {
-        const q = stripMarkdownPlain(itemMatch[2].replace(/\\(['"])/g, '$1'));
-        const ansOpenIdx = (itemMatch.index ?? 0) + itemMatch[0].length - 1;
-        const ansArrayBlock = extractBracketBlock(faqItemsBlock, ansOpenIdx);
-        const answerStrings: string[] = [];
-        const strRegex = /(['"])((?:\\.|(?!\1).)*)\1/g;
-        for (const ansMatch of ansArrayBlock.matchAll(strRegex)) {
-          answerStrings.push(stripMarkdownPlain(ansMatch[2].replace(/\\(['"])/g, '$1')));
-        }
-        if (q && answerStrings.length > 0) {
-          faqs.push({ question: q, answer: answerStrings.join(' ') });
+    let geoBlock = '';
+    const contentGeoMatch = block.match(/content:\s*\{[\s\S]*?GEO:\s*\{/);
+    if (contentGeoMatch && contentGeoMatch.index !== undefined) {
+      const geoOpenIdx = contentGeoMatch.index + contentGeoMatch[0].length - 1;
+      geoBlock = extractObjectBlock(block, geoOpenIdx);
+    }
+
+    const intro = (geoBlock && extractStringField(geoBlock, 'intro')) || '';
+
+    const sections: ParsedBlogSection[] = [];
+    const sectionsMatch = geoBlock.match(/sections:\s*\[/);
+    if (sectionsMatch && sectionsMatch.index !== undefined) {
+      const secOpenIdx = sectionsMatch.index + sectionsMatch[0].length - 1;
+      const sectionsArrayBody = extractBracketBlock(geoBlock, secOpenIdx);
+      for (const secObj of splitTopLevelObjects(sectionsArrayBody)) {
+        const heading = extractStringField(secObj, 'heading') || '';
+        const statuteRef = extractStringField(secObj, 'statuteRef');
+        const body = extractStringArray(secObj, 'body');
+        const listItems = extractStringArray(secObj, 'listItems');
+        const bodyAfterList = extractStringArray(secObj, 'bodyAfterList');
+        if (heading || body.length > 0) {
+          sections.push({ heading, statuteRef, body, listItems, bodyAfterList });
         }
       }
     }
 
+    let faqTitle: string | undefined;
+    const faqs: ParsedBlogFaq[] = [];
+    const faqMatch = geoBlock.match(/faq:\s*\{/);
+    if (faqMatch && faqMatch.index !== undefined) {
+      const faqOpenIdx = faqMatch.index + faqMatch[0].length - 1;
+      const faqObjBlock = extractObjectBlock(geoBlock, faqOpenIdx);
+      faqTitle = extractStringField(faqObjBlock, 'title');
+      const itemsMatch = faqObjBlock.match(/items:\s*\[/);
+      if (itemsMatch && itemsMatch.index !== undefined) {
+        const itemsOpenIdx = itemsMatch.index + itemsMatch[0].length - 1;
+        const faqItemsBlock = extractBracketBlock(faqObjBlock, itemsOpenIdx);
+        for (const faqObj of splitTopLevelObjects(faqItemsBlock)) {
+          const rawQ = extractStringField(faqObj, 'question');
+          const rawAns = extractStringArray(faqObj, 'answer');
+          if (rawQ && rawAns.length > 0) {
+            faqs.push({
+              question: stripMarkdownPlain(rawQ),
+              answer: rawAns.map((a) => stripMarkdownPlain(a)).join(' '),
+            });
+          }
+        }
+      }
+    }
+
+    const closingTitle = geoBlock ? extractStringField(geoBlock, 'closingTitle') : undefined;
+    const closingNote = geoBlock ? extractStringField(geoBlock, 'closingNote') : undefined;
+    const statutorySummary = geoBlock ? extractStringField(geoBlock, 'statutorySummary') : undefined;
+
     results.push({
       slug,
       category: categoryMatch?.[1] || 'სამართალი',
-      title: geoTitleMatch?.[1] || 'GLC Law Company - სამართლებრივი პუბლიკაცია',
-      excerpt:
-        geoExcerptMatch?.[1] ||
-        'პრაქტიკული სამართლებრივი ანალიზი და საკანონმდებლო განმარტებები GLC Law Company-ისგან.',
+      title: geoTitleMatch ? decodeJsStringLiteral(geoTitleMatch[2]) : 'GLC Law Company - სამართლებრივი პუბლიკაცია',
+      excerpt: geoExcerptMatch
+        ? decodeJsStringLiteral(geoExcerptMatch[2])
+        : 'პრაქტიკული სამართლებრივი ანალიზი და საკანონმდებლო განმარტებები GLC Law Company-ისგან.',
       image: imageMatch?.[1] || '/GM7.webp',
       publishedDate: publishedDateMatch?.[1],
       schemaType: (schemaTypeMatch?.[1] as 'BlogPosting' | 'NewsArticle' | undefined) || 'BlogPosting',
+      intro,
+      sections,
+      faqTitle,
       faqs,
+      closingTitle,
+      closingNote,
+      statutorySummary,
     });
   }
 
@@ -354,7 +484,57 @@ function buildStaticFooterLinksShell(blogs: ParsedBlogMeta[]): string {
   </footer>`;
 }
 
+function renderRichInlineHtml(text: string): string {
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const withLinks = escaped.replace(
+    /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g,
+    (_m, label: string, url: string) => {
+      const safeHref = escapeHtmlAttr(url);
+      if (url.startsWith('/')) {
+        return `<a href="${safeHref}" class="text-[#D3AF37] underline decoration-[#D3AF37]/50 underline-offset-4 hover:text-[#FEF5CD] transition-colors">${label}</a>`;
+      }
+      return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="text-[#D3AF37] underline decoration-[#D3AF37]/50 underline-offset-4 hover:text-[#FEF5CD] transition-colors">${label}</a>`;
+    }
+  );
+
+  return withLinks.replace(
+    /\*\*([^*]+)\*\*/g,
+    '<strong class="text-white font-semibold">$1</strong>'
+  );
+}
+
 function buildHomepageVisualShell(blogs: ParsedBlogMeta[]): string {
+  const practiceAreas = [
+    {
+      href: '/practice-areas/criminal-defense',
+      num: '01.',
+      title: 'სისხლისსამართლებრივი დაცვა და წარმომადგენლობა',
+      desc: 'კვალიფიციური დაცვა გამოძიებასა და სასამართლოში, მტკიცებულებათა ანალიზი და პატიმრობაში მყოფ პირთა მხარდაჭერა.',
+    },
+    {
+      href: '/practice-areas/family-law',
+      num: '02.',
+      title: 'საოჯახო და მემკვიდრეობითი სამართალი',
+      desc: 'განქორწინება, ქონების გაყოფა, არასრულწლოვნის უფლებები, ანდერძი და მემკვიდრეობითი დავები.',
+    },
+    {
+      href: '/practice-areas/real-estate-law',
+      num: '03.',
+      title: 'უძრავი ქონება და სახელშეკრულებო სამართალი',
+      desc: 'ქონებრივი გარიგებები, სრული იურიდიული აუდიტი (Due Diligence), რეგისტრაცია და საკუთრების დაცვა.',
+    },
+    {
+      href: '/practice-areas/corporate-law',
+      num: '04.',
+      title: 'ბიზნესი & კორპორაციული სამართალი',
+      desc: 'კომპანიების რეგისტრაცია, კორპორაციული მართვა, M&A გარიგებები და პარტნიორთა შორის დავების მოგვარება.',
+    },
+  ];
+
   return `${buildStaticNavbarShell('home')}
   <main class="min-h-screen bg-[#0B0B0D] text-[#FAFAFB] overflow-x-clip" style="min-height:100vh;background-color:#0B0B0D;color:#FAFAFB">
     <header class="relative w-full min-h-screen bg-[#0C0D0D] text-[#FAFAFB] flex flex-col justify-between overflow-hidden select-none pb-6 sm:pb-8 lg:pb-12" style="position:relative;min-height:100vh;background-color:#0C0D0D">
@@ -410,21 +590,50 @@ function buildHomepageVisualShell(blogs: ParsedBlogMeta[]): string {
         </div>
       </div>
     </header>
+    <section id="services" class="w-full bg-[#0C0C0D] text-[#FBFBFB] py-16 px-6 md:px-12 lg:px-[90px] border-t border-white/[0.08]">
+      <div class="max-w-[1440px] mx-auto">
+        <h2 class="font-antonio font-bold text-2xl sm:text-3xl uppercase text-white mb-6">სამართლის სფეროები</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          ${practiceAreas
+            .map(
+              (p) => `<div class="p-6 rounded-2xl bg-[#121315] border border-white/[0.08]">
+                <span class="text-xs font-bold text-[#D3AF37]">${p.num}</span>
+                <h3 class="mt-2 font-antonio font-bold text-xl text-white"><a href="${p.href}" class="hover:text-[#D3AF37]">${escapeHtmlAttr(p.title)}</a></h3>
+                <p class="mt-2 text-sm text-white/70 leading-relaxed">${escapeHtmlAttr(p.desc)}</p>
+                <a href="${p.href}" class="mt-4 inline-flex items-center text-xs font-semibold uppercase tracking-wider text-[#D3AF37]">სრულად →</a>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
+    <section id="blogs" class="w-full bg-[#0A0A0B] text-[#FBFBFB] py-16 px-6 md:px-12 lg:px-[90px] border-t border-white/[0.08]">
+      <div class="max-w-[1440px] mx-auto">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <h2 class="font-antonio font-bold text-2xl sm:text-3xl uppercase text-white">ბლოგი &amp; პუბლიკაციები</h2>
+          <a href="/blogs" class="text-sm font-medium text-[#D3AF37] hover:underline">ყველა პუბლიკაციის ნახვა</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          ${blogs
+            .map(
+              (b) => `<article class="p-5 rounded-2xl bg-[#121315] border border-white/[0.08] flex flex-col justify-between">
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-[#D3AF37]">${escapeHtmlAttr(b.category)}</span>
+                  <h3 class="mt-2 font-inter-tight font-semibold text-base text-white leading-snug"><a href="/blogs/${b.slug}" class="hover:text-[#D3AF37]">${escapeHtmlAttr(b.title)}</a></h3>
+                  <p class="mt-2 text-xs text-white/65 leading-relaxed">${escapeHtmlAttr(b.excerpt)}</p>
+                </div>
+                <a href="/blogs/${b.slug}" class="mt-4 inline-flex items-center text-xs font-semibold text-[#D3AF37]">სტატიის წაკითხვა →</a>
+              </article>`
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
   </main>
   ${buildStaticFooterLinksShell(blogs)}`;
 }
 
-function buildPracticeAreaVisualShell({
-  badge,
-  headline,
-  subLine1,
-  subLine2,
-  ctaLabel,
-  heroImageWebp,
-  heroAlt,
-  headlineGradientClass,
-  blogs,
-}: {
+interface StaticPracticeShellConfig {
   badge: string;
   headline: string;
   subLine1: string;
@@ -433,37 +642,109 @@ function buildPracticeAreaVisualShell({
   heroImageWebp: string;
   heroAlt: string;
   headlineGradientClass: string;
+  pillarsHeading: string;
+  pillarsSub: string;
+  pillars: Array<{ number: string; title: string; description: string; feature: string }>;
+  protocolHeading: string;
+  protocolSub: string;
+  protocolSteps: Array<{ number: string; title: string; description: string }>;
+  relatedTitle: string;
+  relatedSubtitle: string;
+  relatedLinks: Array<{ href: string; tag: string; label: string }>;
   blogs: ParsedBlogMeta[];
-}): string {
+}
+
+function buildPracticeAreaVisualShell(cfg: StaticPracticeShellConfig): string {
   return `${buildStaticNavbarShell('practice')}
   <main class="min-h-screen bg-[#030508] text-[#F2ECEC]" style="min-height:100vh;background-color:#030508;color:#F2ECEC">
     <header class="relative w-full min-h-[90vh] lg:min-h-screen bg-[#030508] border-b border-[#D3AF37]/15 overflow-hidden flex flex-col justify-center items-center pt-32 sm:pt-36 lg:pt-40 pb-20 sm:pb-24 lg:pb-28 px-4 sm:px-8 lg:px-12" style="position:relative;min-height:90vh;background-color:#030508">
       <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden" style="position:absolute;inset:0;z-index:0">
-        <img src="${heroImageWebp}" alt="${escapeHtmlAttr(heroAlt)}" fetchpriority="high" decoding="async" class="object-cover object-center filter brightness-[0.96] contrast-[1.08]" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />
+        <img src="${cfg.heroImageWebp}" alt="${escapeHtmlAttr(cfg.heroAlt)}" fetchpriority="high" decoding="async" class="object-cover object-center filter brightness-[0.96] contrast-[1.08]" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />
         <div class="absolute inset-0 pointer-events-none" style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(3, 5, 8, 0.42) 0%, rgba(3, 5, 8, 0.35) 40%, rgba(3, 5, 8, 0.65) 100%)"></div>
       </div>
       <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center">
         <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#121214]/85 border border-[#D3AF37]/40 shadow-[0_4px_20px_rgba(211,175,55,0.12)] mb-6 sm:mb-8">
           <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 text-[#D3AF37]" stroke="currentColor" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke-width="2"/><path d="m9 12 2 2 4-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="text-xs sm:text-sm font-geist font-semibold uppercase tracking-[0.2em] text-[#FEF5CD]">${escapeHtmlAttr(badge)}</span>
+          <span class="text-xs sm:text-sm font-geist font-semibold uppercase tracking-[0.2em] text-[#FEF5CD]">${escapeHtmlAttr(cfg.badge)}</span>
         </div>
         <h1 class="font-big-shoulders font-[900] uppercase text-[38px] sm:text-[56px] md:text-[70px] lg:text-[82px] leading-[1.02] tracking-tight mb-6 sm:mb-8 text-center max-w-4xl">
-          <span class="${headlineGradientClass} block drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">${escapeHtmlAttr(headline)}</span>
+          <span class="${cfg.headlineGradientClass} block drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">${escapeHtmlAttr(cfg.headline)}</span>
         </h1>
         <div class="w-full max-w-3xl flex flex-col items-center gap-3.5 sm:gap-4 mb-10 sm:mb-12 px-2">
-          <p class="font-geist text-base sm:text-lg md:text-xl font-medium text-[#FAF8F5] leading-relaxed text-center tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">${escapeHtmlAttr(subLine1)}</p>
-          <p class="font-geist text-sm sm:text-base text-gray-200/95 leading-relaxed text-center max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">${escapeHtmlAttr(subLine2)}</p>
+          <p class="font-geist text-base sm:text-lg md:text-xl font-medium text-[#FAF8F5] leading-relaxed text-center tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">${escapeHtmlAttr(cfg.subLine1)}</p>
+          <p class="font-geist text-sm sm:text-base text-gray-200/95 leading-relaxed text-center max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">${escapeHtmlAttr(cfg.subLine2)}</p>
         </div>
         <a href="/#contact" class="saas-btn-gold inline-flex items-center justify-center pl-6 pr-4 py-3.5 gap-3 text-[#00070B] rounded-xl font-big-shoulders font-[900] text-lg sm:text-xl uppercase tracking-wider">
-          <span>${escapeHtmlAttr(ctaLabel)}</span>
+          <span>${escapeHtmlAttr(cfg.ctaLabel)}</span>
           <span class="w-9 h-9 bg-[#030508] rounded-lg flex items-center justify-center text-[#D3AF37]">
             <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5" stroke="currentColor" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
         </a>
       </div>
     </header>
+    <section class="w-full bg-[#090D16] border-b border-[#D3AF37]/15 py-20 px-4 sm:px-8 lg:px-12">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <h2 class="font-big-shoulders font-[900] uppercase text-3xl sm:text-5xl text-white mb-3">${escapeHtmlAttr(cfg.pillarsHeading)}</h2>
+          <p class="font-geist text-sm sm:text-base text-gray-300 leading-relaxed">${escapeHtmlAttr(cfg.pillarsSub)}</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          ${cfg.pillars
+            .map(
+              (pillar) => `<div class="p-7 rounded-2xl border border-[#D3AF37]/25 bg-[#0D1322] flex flex-col justify-between gap-4">
+                <div>
+                  <span class="font-big-shoulders font-[900] text-2xl text-[#D3AF37]">${escapeHtmlAttr(pillar.number)}</span>
+                  <h3 class="mt-2 font-big-shoulders font-[900] uppercase text-2xl text-white">${escapeHtmlAttr(pillar.title)}</h3>
+                  <p class="mt-2 font-geist text-sm sm:text-base text-gray-200 leading-relaxed">${escapeHtmlAttr(pillar.description)}</p>
+                </div>
+                <div class="pt-4 border-t border-white/15 text-xs font-bold text-[#FEF5CD]">${escapeHtmlAttr(pillar.feature)}</div>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
+    <section class="w-full bg-[#0D121F] border-b border-[#D3AF37]/15 py-20 px-4 sm:px-8 lg:px-12">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <h2 class="font-big-shoulders font-[900] uppercase text-3xl sm:text-5xl text-white mb-3">${escapeHtmlAttr(cfg.protocolHeading)}</h2>
+          <p class="font-geist text-sm sm:text-base text-gray-300 leading-relaxed">${escapeHtmlAttr(cfg.protocolSub)}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#D3AF37]/30 rounded-2xl overflow-hidden bg-[#0A0E19]">
+          ${cfg.protocolSteps
+            .map(
+              (step) => `<div class="p-7 border-b sm:border-b-0 sm:border-r border-[#D3AF37]/20 last:border-r-0 flex flex-col justify-between gap-4">
+                <span class="font-big-shoulders font-[900] text-4xl text-[#D3AF37]">${escapeHtmlAttr(step.number)}</span>
+                <div>
+                  <h3 class="font-big-shoulders font-[900] uppercase text-xl text-white mb-2">${escapeHtmlAttr(step.title)}</h3>
+                  <p class="font-geist text-xs sm:text-sm text-gray-200 leading-relaxed">${escapeHtmlAttr(step.description)}</p>
+                </div>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
+    <section class="w-full bg-[#090D16] border-b border-[#D3AF37]/15 py-16 px-4 sm:px-8 lg:px-12">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-8">
+          <h2 class="font-big-shoulders font-[900] uppercase text-2xl sm:text-3xl text-white mb-2">${escapeHtmlAttr(cfg.relatedTitle)}</h2>
+          <p class="font-geist text-sm text-gray-300">${escapeHtmlAttr(cfg.relatedSubtitle)}</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${cfg.relatedLinks
+            .map(
+              (link) => `<a href="${escapeHtmlAttr(link.href)}" class="p-5 rounded-xl bg-[#0D1322] border border-[#D3AF37]/25 hover:border-[#D3AF37]/60 transition-colors flex flex-col justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-widest text-[#D3AF37]">${escapeHtmlAttr(link.tag)}</span>
+                <span class="font-inter-tight font-semibold text-sm sm:text-base text-white">${escapeHtmlAttr(link.label)}</span>
+              </a>`
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
   </main>
-  ${buildStaticFooterLinksShell(blogs)}`;
+  ${buildStaticFooterLinksShell(cfg.blogs)}`;
 }
 
 function buildBlogListVisualShell(blogs: ParsedBlogMeta[]): string {
@@ -520,6 +801,88 @@ function buildBlogListVisualShell(blogs: ParsedBlogMeta[]): string {
 
 function buildBlogPostVisualShell(b: ParsedBlogMeta, blogs: ParsedBlogMeta[]): string {
   const coverWebp = resolvePublicWebpPath(b.image);
+  const introParagraphs = b.intro
+    ? b.intro
+        .split('\n\n')
+        .filter((p) => p.trim().length > 0)
+        .map((p) => `<p>${renderRichInlineHtml(p)}</p>`)
+        .join('')
+    : `<p>${escapeHtmlAttr(b.excerpt)}</p>`;
+
+  const sectionsHtml = b.sections
+    .map(
+      (sec) => `<section class="space-y-3.5">
+        <h2 class="text-white font-inter-tight font-semibold text-[18px] sm:text-[21px] tracking-normal leading-[1.35]">${escapeHtmlAttr(sec.heading)}</h2>
+        ${
+          sec.statuteRef
+            ? `<div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#D3AF37]/10 border border-[#D3AF37]/25 text-[#D3AF37] text-xs font-mono">${escapeHtmlAttr(sec.statuteRef)}</div>`
+            : ''
+        }
+        <div class="space-y-3.5 pt-1">
+          ${sec.body.map((p) => `<p class="text-[15px] sm:text-base text-white/80 leading-relaxed">${renderRichInlineHtml(p)}</p>`).join('')}
+        </div>
+        ${
+          sec.listItems.length > 0
+            ? `<ul class="my-4 space-y-2.5 p-5 rounded-xl bg-[#121316] border border-[#D3AF37]/25">
+                ${sec.listItems
+                  .map(
+                    (li) => `<li class="flex items-start gap-3 text-[15px] sm:text-base text-white/90 leading-relaxed">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#D3AF37] mt-2.5 shrink-0"></span>
+                      <span>${renderRichInlineHtml(li)}</span>
+                    </li>`
+                  )
+                  .join('')}
+              </ul>`
+            : ''
+        }
+        ${
+          sec.bodyAfterList.length > 0
+            ? `<div class="space-y-3.5 pt-1">
+                ${sec.bodyAfterList.map((p) => `<p class="text-[15px] sm:text-base text-white/80 leading-relaxed">${renderRichInlineHtml(p)}</p>`).join('')}
+              </div>`
+            : ''
+        }
+      </section>`
+    )
+    .join('');
+
+  const faqHtml =
+    b.faqs.length > 0
+      ? `<section class="my-12 sm:my-14 space-y-3">
+          <h2 class="text-white font-inter-tight font-semibold text-[18px] sm:text-[22px] tracking-normal leading-[1.3] mb-4">${escapeHtmlAttr(b.faqTitle || 'ხშირად დასმული კითხვები')}</h2>
+          ${b.faqs
+            .map(
+              (f, idx) => `<div class="rounded-xl border border-white/[0.09] bg-[#111215]/95 p-5 space-y-2">
+                <h3 class="font-inter-tight font-semibold text-[15px] sm:text-base text-[#FEF5CD]">${String(idx + 1).padStart(2, '0')}. ${escapeHtmlAttr(f.question)}</h3>
+                <p class="text-[14px] sm:text-[15px] text-white/75 leading-relaxed">${escapeHtmlAttr(f.answer)}</p>
+              </div>`
+            )
+            .join('')}
+        </section>`
+      : '';
+
+  const closingHtml = b.closingNote
+    ? `<div class="my-12 p-6 sm:p-8 rounded-2xl bg-[#121316] border border-[#D3AF37]/40 space-y-3">
+        <div class="text-[#D3AF37] text-xs font-semibold uppercase tracking-widest">${escapeHtmlAttr(b.closingTitle || 'იურიდიული დაცვა და კონსულტაცია')}</div>
+        <div class="space-y-3 text-[15px] sm:text-base text-white/85 leading-relaxed">
+          ${b.closingNote
+            .split('\n\n')
+            .filter((p) => p.trim().length > 0)
+            .map((p) => `<p>${renderRichInlineHtml(p)}</p>`)
+            .join('')}
+        </div>
+      </div>`
+    : '';
+
+  const summaryHtml = b.statutorySummary
+    ? `<div class="p-5 rounded-xl bg-white/[0.02] border border-white/[0.08] text-xs sm:text-sm text-white/50 leading-relaxed mb-10">
+        <span class="font-semibold text-white/80 block mb-1">საკანონმდებლო დათქმა:</span>
+        ${escapeHtmlAttr(b.statutorySummary)}
+      </div>`
+    : '';
+
+  const relatedPosts = blogs.filter((other) => other.slug !== b.slug);
+
   return `<div class="min-h-screen bg-[#0C0D0D] text-[#FAFAFB] flex flex-col" style="min-height:100vh;background-color:#0C0D0D;color:#FAFAFB">
     <nav class="sticky top-0 z-50 w-full bg-[#0C0D0D]/90 backdrop-blur-md border-b border-white/[0.08] px-6 sm:px-12 py-3.5 flex items-center justify-between">
       <a href="/blogs" class="inline-flex items-center gap-2 text-white/80 hover:text-[#D3AF37] text-sm font-medium font-inter-tight min-h-[44px]">
@@ -529,7 +892,7 @@ function buildBlogPostVisualShell(b: ParsedBlogMeta, blogs: ParsedBlogMeta[]): s
       <span class="font-antonio font-bold text-sm tracking-widest text-[#D3AF37] uppercase">GLC LAW COMPANY</span>
     </nav>
     <main class="flex-1 w-full bg-[#0C0D0D]">
-      <article class="max-w-4xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-16">
+      <article class="max-w-4xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-16 font-inter-tight">
         <div class="flex flex-wrap items-center gap-2 text-xs font-inter-tight text-white/60 uppercase tracking-widest mb-5">
           <a href="/" class="hover:text-white">GLC</a>
           <span class="text-[#D3AF37]">›</span>
@@ -537,12 +900,40 @@ function buildBlogPostVisualShell(b: ParsedBlogMeta, blogs: ParsedBlogMeta[]): s
           <span class="text-[#D3AF37]">›</span>
           <span class="text-[#D3AF37] font-semibold">${escapeHtmlAttr(b.category)}</span>
         </div>
-        <h1 class="font-antonio font-bold text-2xl sm:text-4xl lg:text-[42px] leading-tight text-white mb-5">${escapeHtmlAttr(b.title)}</h1>
+        <h1 class="font-inter-tight font-semibold text-2xl sm:text-4xl lg:text-[38px] leading-tight text-white mb-5">${escapeHtmlAttr(b.title)}</h1>
         <p class="text-sm sm:text-base lg:text-lg text-gray-300 font-inter-tight leading-relaxed mb-8">${escapeHtmlAttr(b.excerpt)}</p>
-        <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#D3AF37]/25 bg-[#121214] shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+        <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#D3AF37]/25 bg-[#121214] shadow-[0_20px_50px_rgba(0,0,0,0.65)] mb-10">
           <img src="${escapeHtmlAttr(coverWebp)}" alt="${escapeHtmlAttr(b.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
         </div>
+        <div class="p-6 sm:p-8 rounded-2xl bg-[#141515] border-l-4 border-[#D3AF37] mb-12 text-base sm:text-lg text-white/90 leading-relaxed space-y-3.5">
+          ${introParagraphs}
+        </div>
+        <div class="space-y-10">
+          ${sectionsHtml}
+        </div>
+        ${faqHtml}
+        ${closingHtml}
+        ${summaryHtml}
       </article>
+      ${
+        relatedPosts.length > 0
+          ? `<section class="w-full border-t border-white/[0.08] bg-[#090A0B] py-12 px-6 sm:px-8">
+              <div class="max-w-4xl mx-auto">
+                <h2 class="font-inter-tight font-semibold text-lg sm:text-xl text-white mb-5">სხვა პუბლიკაციები</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  ${relatedPosts
+                    .map(
+                      (other) => `<a href="/blogs/${other.slug}" class="p-4 rounded-xl bg-[#121315] border border-white/[0.08] hover:border-[#D3AF37]/50 flex flex-col justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#D3AF37]">${escapeHtmlAttr(other.category)}</span>
+                        <span class="font-inter-tight font-semibold text-sm text-white leading-snug">${escapeHtmlAttr(other.title)}</span>
+                      </a>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </section>`
+          : ''
+      }
     </main>
     ${buildStaticFooterLinksShell(blogs)}
   </div>`;
@@ -697,6 +1088,77 @@ function staticPrerenderPlugin(): Plugin {
             heroImageWebp: '/criminalhero.webp',
             heroAlt: 'GLC Criminal Law Defense Advocacy',
             headlineGradientClass: 'criminal-gold-gradient',
+            pillarsHeading: 'დაცვის 4 ფუნდამენტური საყრდენი',
+            pillarsSub: 'საპროცესო სიზუსტე, საგამოძიებო კონტროლი და თავისუფლების უფლების ურყევი დაცვა სასამართლოს ყველა ინსტანციაში.',
+            pillars: [
+              {
+                number: '01',
+                title: 'დაცვა გამოძიების ეტაპზე',
+                description: 'გამოძიების დაწყებიდანვე ვაფასებთ საქმის გარემოებებს, ვქმნით სტრატეგიას და ვიცავთ თქვენს უფლებებს.',
+                feature: 'ადვოკატის ჩართვა გამოძიების ეტაპზე',
+              },
+              {
+                number: '02',
+                title: 'მტკიცებულებების მოპოვება და შეფასება',
+                description: 'ვიკვლევთ საქმის მასალებს, ვამოწმებთ მტკიცებულებათა სანდოობასა და დასაშვებობას და ვამზადებთ სამართლებრივ პოზიციას.',
+                feature: 'მტკიცებულებების სამართლებრივი შეფასება',
+              },
+              {
+                number: '03',
+                title: 'აღკვეთის ღონისძიება და პატიმრობაში მყოფ პირთა დაცვა',
+                description: 'ვიცავთ კლიენტის ინტერესებს აღკვეთის ღონისძიების შერჩევის, შეცვლის და გაუქმების საკითხებზე 24/7 რეჟიმში.',
+                feature: 'აღკვეთის ღონისძიებაზე სამართლებრივი დახმარება',
+              },
+              {
+                number: '04',
+                title: 'დაცვა სასამართლოში და გადაწყვეტილების გასაჩივრება',
+                description: 'წარმოვადგენთ კლიენტის ინტერესებს საქალაქო, სააპელაციო და უზენაეს სასამართლოში.',
+                feature: 'სასამართლოში წარმომადგენლობა',
+              },
+            ],
+            protocolHeading: 'დაცვის 4 ეტაპი',
+            protocolSub: 'სისხლისსამართლებრივი დაცვის მკაცრი მექანიზმი დაკავების პირველივე წუთიდან სასამართლოში წარმომადგენლობამდე.',
+            protocolSteps: [
+              {
+                number: '1.',
+                title: 'ოპერატიული რეაგირება',
+                description: 'დაკავების, ჩხრეკისა და დაკითხვის პირველივე წუთებიდან ადვოკატის დაუყოვნებლივი ჩართვა.',
+              },
+              {
+                number: '2.',
+                title: 'მტკიცებულებათა აუდიტი',
+                description: 'ბრალდების მასალების დეტალური ანალიზი, დამოუკიდებელი ექსპერტიზა და დარღვევების გამოვლენა.',
+              },
+              {
+                number: '3.',
+                title: 'აღკვეთის ღონისძიება',
+                description: 'პატიმრობის ალტერნატივების მიღწევა და რეგულარული ვიზიტები პენიტენციურ დაწესებულებებში.',
+              },
+              {
+                number: '4.',
+                title: 'სასამართლო დაცვა',
+                description: 'მოწმეთა ჯვარედინი დაკითხვა, მყარი მტკიცებულებითი ბაზა და ბრძოლა გამამართლებელი განაჩენისათვის.',
+              },
+            ],
+            relatedTitle: 'დაკავშირებული პუბლიკაციები და სფეროები',
+            relatedSubtitle: 'სისხლის სამართლის პრაქტიკული ანალიტიკა და მომიჯნავე იურიდიული მიმართულებები.',
+            relatedLinks: [
+              {
+                href: '/blogs/grave-bodily-harm-charge-defendant-released',
+                tag: 'სასამართლო პრაქტიკა',
+                label: 'ჯანმრთელობის მძიმე დაზიანების საქმე: ბრალდებული დარბაზიდან გათავისუფლდა',
+              },
+              {
+                href: '/blogs/drug-offences-in-georgia',
+                tag: 'სამართლებრივი გზამკვლევი',
+                label: 'ნარკოდანაშაული საქართველოში: სსკ 260 და 273 მუხლები',
+              },
+              {
+                href: '/blogs/rogor-shevarchioth-iuridiuli-kompania',
+                tag: 'გზამკვლევი',
+                label: 'როგორ შევარჩიოთ იურიდიული კომპანია საქართველოში',
+              },
+            ],
             blogs,
           }),
         },
@@ -737,6 +1199,77 @@ function staticPrerenderPlugin(): Plugin {
             heroImageWebp: '/family.webp',
             heroAlt: 'GLC Family & Inheritance Law',
             headlineGradientClass: 'family-gold-gradient',
+            pillarsHeading: '4 ფუნდამენტური საყრდენი',
+            pillarsSub: 'სწორი მიდგომა, რეალური სტრატეგია და გამოცდილება თქვენი ინტერესების დაცვის რეალური საფუძველია.',
+            pillars: [
+              {
+                number: '01',
+                title: 'ქორწინება და ქონების გაყოფა',
+                description: 'ქორწინების რეგისტრაცია, საქორწინო ხელშეკრულების შედგენა და ქონების გამიჯვნა, განქორწინება და გაყოფა.',
+                feature: 'აქტივების 100%-იანი დაცვა',
+              },
+              {
+                number: '02',
+                title: 'არასრულწლოვნის უფლებები & ალიმენტი',
+                description: 'არასრულწლოვნის საუკეთესო ინტერესის დაცვა, შვილის მეურვეობა და ალიმენტის დაკისრება.',
+                feature: 'ბავშვის ინტერესების პრიორიტეტი',
+              },
+              {
+                number: '03',
+                title: 'ანდერძი და მემკვიდრეობის მიღება',
+                description: 'სამკვდროს გახსნა და მიღება, ანდერძი, სავალდებულო წილი, ქონების გაყოფა და ნოტარიული წარმოება.',
+                feature: 'მემკვიდრეობის უსაფრთხო გადაცემა',
+              },
+              {
+                number: '04',
+                title: 'სასამართლო წარმომადგენლობა',
+                description: 'კონფლიქტის მედიაციით მოგვარება, კონფიდენციალური მოლაპარაკებები და ეფექტური წარმომადგენლობა ყველა ინსტანციაში.',
+                feature: 'ყველა ინსტანციაში წარმომადგენლობა',
+              },
+            ],
+            protocolHeading: 'დაცვის 4 ეტაპი',
+            protocolSub: 'საოჯახო და მემკვიდრეობით საკითხებზე სრული იურიდიული მომსახურება.',
+            protocolSteps: [
+              {
+                number: '1.',
+                title: 'კონფიდენციალური აუდიტი',
+                description: 'საქმის გარემოებების, ქონებრივი აქტივებისა და ოჯახური ინტერესების სიღრმისეული ანალიზი.',
+              },
+              {
+                number: '2.',
+                title: 'მედიაცია და მოლაპარაკება',
+                description: 'კონფლიქტის მშვიდობიანი მოგვარება, შეთანხმების მიღწევა და დავის დროული პრევენცია.',
+              },
+              {
+                number: '3.',
+                title: 'საპროცესო დოკუმენტაცია',
+                description: 'სარჩელის თუ შესაგებლის შედგენა, მტკიცებულებების შეგროვება და შუამდგომლობების მომზადება.',
+              },
+              {
+                number: '4.',
+                title: 'სასამართლო და აღსრულება',
+                description: 'ინტერესების მტკიცე დაცვა სასამართლოში, გადაწყვეტილების მიღება და აღსრულების მონიტორინგი.',
+              },
+            ],
+            relatedTitle: 'სამემკვიდრეო და ოჯახური გზამკვლევები',
+            relatedSubtitle: 'გაეცანით პრაქტიკულ სტატიებსა და მომიჯნავე ქონებრივი სამართლის სერვისებს.',
+            relatedLinks: [
+              {
+                href: '/blogs/inheritance-and-wills-in-georgia',
+                tag: 'სამართლებრივი გზამკვლევი',
+                label: 'მემკვიდრეობის მიღება და ანდერძი საქართველოში: 6-თვიანი ვადა და წილი',
+              },
+              {
+                href: '/practice-areas/real-estate-law',
+                tag: 'უძრავი ქონება',
+                label: 'უძრავი ქონების სამართალი, რეგისტრაცია და გარიგებები',
+              },
+              {
+                href: '/blogs/rogor-shevarchioth-iuridiuli-kompania',
+                tag: 'გზამკვლევი',
+                label: 'როგორ შევარჩიოთ იურიდიული კომპანია: რას უნდა დავაკვირდეთ',
+              },
+            ],
             blogs,
           }),
         },
@@ -777,6 +1310,77 @@ function staticPrerenderPlugin(): Plugin {
             heroImageWebp: '/realestate0.webp',
             heroAlt: 'GLC Real Estate & Contract Law',
             headlineGradientClass: 'realestate-gold-gradient',
+            pillarsHeading: 'უძრავი ქონების დაცვის 4 ფუნდამენტური საყრდენი',
+            pillarsSub: 'სრული სამართლებრივი ექსპერტიზა, საჯარო რეესტრის მონიტორინგი და ინვესტიციების ურყევი დაცვა.',
+            pillars: [
+              {
+                number: '01',
+                title: 'სრული იურიდიული აუდიტი (Due Diligence)',
+                description: 'ქონების სამართლებრივი სტატუსის, ყადაღის, იპოთეკისა და საკადასტრო საზღვრების დეტალური შემოწმება გარიგებამდე.',
+                feature: 'რისკების 100%-იანი პრევენცია',
+              },
+              {
+                number: '02',
+                title: 'საჯარო რეესტრი & საკადასტრო აუდიტი',
+                description: 'საკუთრების უფლების რეგისტრაცია, მიჯნის დავების პრევენცია და სამშენებლო ნებართვების შემოწმება.',
+                feature: 'საჯარო რეესტრის სრული კონტროლი',
+              },
+              {
+                number: '03',
+                title: 'ნასყიდობა, იპოთეკა და ინვესტიციები',
+                description: 'სამშენებლო, დეველოპერული და საინვესტიციო ხელშეკრულებების მომზადება და ფინანსური ინტერესების დაცვა.',
+                feature: 'უსაფრთხო სახელშეკრულებო ბაზა',
+              },
+              {
+                number: '04',
+                title: 'ქონებრივი დავები და სასამართლო',
+                description: 'საკუთრების უფლების აღიარება, ხელშეკრულების ბათილობა და წარმომადგენლობა ყველა ინსტანციაში.',
+                feature: 'სასამართლო დაცვა & რეპრეზენტაცია',
+              },
+            ],
+            protocolHeading: 'დაცვის 4 ეტაპი',
+            protocolSub: 'ქონებრივი გარიგებისა და ინვესტიციების სრული იურიდიული მექანიზმი პირველადი შემოწმებიდან საკუთრების დაცვამდე.',
+            protocolSteps: [
+              {
+                number: '1.',
+                title: 'პირველადი ექსპერტიზა',
+                description: 'ქონების სამართლებრივი ისტორიის, ტვირთებისა და საკადასტრო საზღვრების ამომწურავი აუდიტი.',
+              },
+              {
+                number: '2.',
+                title: 'სახელშეკრულებო არქიტექტურა',
+                description: 'ნასყიდობის, იჯარისა და ინვესტირების ხელშეკრულებების მომზადება კლიენტის გარანტიით.',
+              },
+              {
+                number: '3.',
+                title: 'რეგისტრაცია და ტრანზაქცია',
+                description: 'ნოტარიული დამოწმება, საჯარო რეესტრში რეგისტრაციის კონტროლი და ფინანსური უსაფრთხოება.',
+              },
+              {
+                number: '4.',
+                title: 'უფლების დაცვა და მონიტორინგი',
+                description: 'ქონებრივი უფლების დაცვა, მიჯნის დავების მოგვარება და სასამართლო წარმომადგენლობა.',
+              },
+            ],
+            relatedTitle: 'ქონებრივი და საინვესტიციო გზამკვლევები',
+            relatedSubtitle: 'მომიჯნავე კორპორაციული, მემკვიდრეობითი და იურიდიული პრაქტიკის გზამკვლევები.',
+            relatedLinks: [
+              {
+                href: '/practice-areas/corporate-law',
+                tag: 'ბიზნესი & კორპორაციული',
+                label: 'კორპორაციული გარიგებები, კომპანიების რეგისტრაცია და M&A',
+              },
+              {
+                href: '/blogs/inheritance-and-wills-in-georgia',
+                tag: 'ქონება და მემკვიდრეობა',
+                label: 'მემკვიდრეობითი უძრავი ქონების რეგისტრაცია საჯარო რეესტრში',
+              },
+              {
+                href: '/blogs/rogor-shevarchioth-iuridiuli-kompania',
+                tag: 'გზამკვლევი',
+                label: 'როგორ შევარჩიოთ იურიდიული კომპანია გარიგებისა თუ დავისთვის',
+              },
+            ],
             blogs,
           }),
         },
@@ -817,6 +1421,77 @@ function staticPrerenderPlugin(): Plugin {
             heroImageWebp: '/corporate.webp',
             heroAlt: 'GLC Business & Corporate Law',
             headlineGradientClass: 'corporate-gold-gradient',
+            pillarsHeading: '4 ფუნდამენტური საყრდენი',
+            pillarsSub: 'სწორი მიდგომა, რეალური სტრატეგია და გამოცდილება თქვენი ბიზნესის დაცვის რეალური საფუძველია.',
+            pillars: [
+              {
+                number: '01',
+                title: 'კომპანიების დაფუძნება & რესტრუქტურიზაცია',
+                description: 'შპს, სს, ფილიალების რეგისტრაცია, რეორგანიზაცია, ჰოლდინგური სტრუქტურების აგება და კაპიტალის ფორმირება.',
+                feature: 'სრული კორპორაციული უსაფრთხოება',
+              },
+              {
+                number: '02',
+                title: 'კორპორაციული მართვა & წესდებები',
+                description: 'წესდებების, პარტნიორთა შეთანხმებების (SHA) შედგენა და დირექტორთა უფლებამოსილების რეგულირება.',
+                feature: 'SHA & წესდების ექსპერტიზა',
+              },
+              {
+                number: '03',
+                title: 'კომერციული კონტრაქტები & M&A',
+                description: 'მსხვილი კომერციული გარიგებები, შერწყმა და შეძენა (M&A), Due Diligence აუდიტი და რისკების ნეიტრალიზება.',
+                feature: 'M&A & Due Diligence გარანტია',
+              },
+              {
+                number: '04',
+                title: 'პარტნიორთა დავები & აქტივების დაცვა',
+                description: 'კორპორაციული კონფლიქტების მოგვარება, წილების გამოსყიდვა, დირექტორთა პასუხისმგებლობა და სასამართლო წარმომადგენლობა.',
+                feature: 'ინტერესების მტკიცე დაცვა',
+              },
+            ],
+            protocolHeading: 'დაცვის 4 ეტაპი',
+            protocolSub: 'ბიზნესისა და კორპორაციული საკითხების სრული იურიდიული მომსახურება აუდიტიდან აღსრულებამდე.',
+            protocolSteps: [
+              {
+                number: '1.',
+                title: 'კორპორაციული & საგადასახადო აუდიტი',
+                description: 'კომპანიის სამართლებრივი სტატუსის, ხელშეკრულებებისა და რისკების სიღრმისეული ანალიზი.',
+              },
+              {
+                number: '2.',
+                title: 'სტრატეგია და სტრუქტურირება',
+                description: 'ოპტიმალური იურიდიული მოდელის შერჩევა, პარტნიორთა შეთანხმებების დაგეგმვა და რისკების პრევენცია.',
+              },
+              {
+                number: '3.',
+                title: 'დოკუმენტური & სახელშეკრულებო ექსპერტიზა',
+                description: 'წესდებებისა და ხელშეკრულებების მომზადება, რეესტრში რეგისტრაცია და ნებართვების მოპოვება.',
+              },
+              {
+                number: '4.',
+                title: 'სასამართლო & დავების წარმომადგენლობა',
+                description: 'ბიზნეს ინტერესების ურყევი დაცვა სასამართლოში, არბიტრაჟში და მარეგულირებელ ორგანოებში.',
+              },
+            ],
+            relatedTitle: 'ბიზნეს გზამკვლევები და მომიჯნავე სერვისები',
+            relatedSubtitle: 'იურიდიული კომპანიის შერჩევა, კორპორაციული აუტსორსინგი და კომერციული უძრავი ქონება.',
+            relatedLinks: [
+              {
+                href: '/blogs/rogor-shevarchioth-iuridiuli-kompania',
+                tag: 'ბიზნეს გზამკვლევი',
+                label: 'როგორ შევარჩიოთ იურიდიული კომპანია და აუთსორსინგი ბიზნესისთვის',
+              },
+              {
+                href: '/practice-areas/real-estate-law',
+                tag: 'უძრავი ქონება',
+                label: 'კომერციული უძრავი ქონება, დეველოპმენტი და Due Diligence',
+              },
+              {
+                href: '/practice-areas/family-law',
+                tag: 'ოჯახი და მემკვიდრეობა',
+                label: 'ბიზნეს აქტივების დაცვა საოჯახო და მემკვიდრეობით დავებში',
+              },
+            ],
             blogs,
           }),
         },

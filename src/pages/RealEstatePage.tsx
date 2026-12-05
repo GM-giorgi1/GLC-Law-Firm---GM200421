@@ -19,7 +19,7 @@ import Contacts from '@/components/templates/lawyer-portfolio-landing-page-alex/
 import Footer from '@/components/templates/lawyer-portfolio-landing-page-alex/Footer';
 import CurtainIntro from '@/src/components/common/CurtainIntro';
 import ScrollLetterReveal from '@/src/components/common/ScrollLetterReveal';
-import { PracticePillarsBento, PracticeProtocolGrid } from '@/src/components/practice/PracticeSections';
+import { PracticePillarsBento, PracticeProtocolGrid, PracticeRelatedLinks } from '@/src/components/practice/PracticeSections';
 import SeoHead, { SITE_URL } from '@/src/components/common/SeoHead';
 
 // Real Estate Assets
@@ -439,6 +439,9 @@ export default function RealEstatePage() {
         subText={protocolSub}
         steps={protocolSteps}
       />
+
+      {/* Related Guides & Practice Links */}
+      <PracticeRelatedLinks practiceKey="real-estate" />
 
       {/* 5. DEDICATED REAL ESTATE CLIENT TESTIMONIALS */}
       <Testimonials practiceKey="real-estate" />

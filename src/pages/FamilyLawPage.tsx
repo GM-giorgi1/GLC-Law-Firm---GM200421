@@ -19,7 +19,7 @@ import Testimonials from '@/components/templates/lawyer-portfolio-landing-page-a
 import Contacts from '@/components/templates/lawyer-portfolio-landing-page-alex/Contacts';
 import Footer from '@/components/templates/lawyer-portfolio-landing-page-alex/Footer';
 import ScrollLetterReveal from '@/src/components/common/ScrollLetterReveal';
-import { PracticePillarsBento, PracticeProtocolGrid } from '@/src/components/practice/PracticeSections';
+import { PracticePillarsBento, PracticeProtocolGrid, PracticeRelatedLinks } from '@/src/components/practice/PracticeSections';
 import SeoHead, { SITE_URL } from '@/src/components/common/SeoHead';
 
 // Family Law Assets
@@ -449,6 +449,8 @@ export default function FamilyLawPage() {
         steps={protocolSteps}
       />
 
+      {/* Related Guides & Practice Links */}
+      <PracticeRelatedLinks practiceKey="family" />
 
       {/* 5. DEDICATED FAMILY & INHERITANCE CLIENT TESTIMONIALS */}
       <Testimonials practiceKey="family" />

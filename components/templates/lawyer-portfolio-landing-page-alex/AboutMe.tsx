@@ -188,7 +188,8 @@ export default function AboutMe() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="flex justify-start sm:justify-end items-center"
             >
-              <button
+              <a
+                href="/#services"
                 onClick={(e) => {
                   e.preventDefault();
                   scrollToSection('services');
@@ -231,13 +232,13 @@ export default function AboutMe() {
                 }}
                 onTouchEnd={() => setIsPressed(false)}
                 data-pressed={isPressed}
-                className="saas-btn-gold group relative inline-flex items-center gap-3.5 px-6 py-3.5 sm:px-7 sm:py-4 rounded-xl sm:rounded-2xl cursor-pointer select-none text-[#0C0D0D] font-antonio font-bold text-sm sm:text-base tracking-widest uppercase focus:outline-none overflow-hidden"
+                className="saas-btn-gold group relative inline-flex items-center gap-3.5 px-6 py-3.5 sm:px-7 sm:py-4 rounded-xl sm:rounded-2xl cursor-pointer select-none text-[#0C0D0D] font-antonio font-bold text-sm sm:text-base tracking-widest uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FEF5CD] overflow-hidden min-h-[44px]"
               >
                 <span className="relative z-10">{t.aboutMe.exploreBtn}</span>
                 <div className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#0C0D0D]/12 flex items-center justify-center text-[#0C0D0D] transition-transform duration-300 group-hover:translate-x-1">
                   <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
                 </div>
-              </button>
+              </a>
             </motion.div>
 
           </div>

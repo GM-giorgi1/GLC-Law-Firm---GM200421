@@ -2,9 +2,11 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { Link } from 'react-router-dom';
 import { motion, type Variants } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, type LucideIcon } from 'lucide-react';
 import ScrollLetterReveal from '@/src/components/common/ScrollLetterReveal';
+import { useLanguage, type Language } from '@/src/context/LanguageContext';
 
 export interface PracticePillarItem {
   number: string;
@@ -308,3 +310,295 @@ export function PracticeProtocolGrid({
     </section>
   );
 }
+
+export type PracticeLinkKey = 'criminal' | 'family' | 'real-estate' | 'corporate';
+
+interface RelatedCrossLinkItem {
+  to: string;
+  tag: Record<Language, string>;
+  title: Record<Language, string>;
+  description: Record<Language, string>;
+}
+
+const PRACTICE_RELATED_DATA: Record<PracticeLinkKey, RelatedCrossLinkItem[]> = {
+  criminal: [
+    {
+      to: '/blogs/drug-offences-in-georgia',
+      tag: { GEO: 'ბლოგი', ENG: 'Article', RUS: 'Статья', TUR: 'Makale' },
+      title: {
+        GEO: 'ნარკოდანაშაული საქართველოში: გზამკვლევი',
+        ENG: 'Drug Offences in Georgia: Legal Guide',
+        RUS: 'Наркопреступления в Грузии: что важно знать',
+        TUR: 'Gürcistan’da Uyuşturucu Suçları Rehberi',
+      },
+      description: {
+        GEO: 'სისხლის სამართლის კოდექსის 260-ე და 273-ე მუხლები, 2025 წლის ცვლილებები და დაცვის სტრატეგია.',
+        ENG: 'Criminal Code Articles 260 and 273, 2025 statutory changes, and defense rights from the first minutes.',
+        RUS: 'Статьи 260 и 273 УК Грузии, поправки 2025 года и порядок защиты с момента задержания.',
+        TUR: 'Ceza Kanunu 260. ve 273. maddeler, 2025 değişiklikleri ve gözaltında savunma hakları.',
+      },
+    },
+    {
+      to: '/blogs/grave-bodily-harm-charge-defendant-released',
+      tag: { GEO: 'პრაქტიკა', ENG: 'Case News', RUS: 'Практика', TUR: 'Dava Haberi' },
+      title: {
+        GEO: 'ბრალდებული სასამართლო დარბაზიდან გათავისუფლდა',
+        ENG: 'Defendant Released From Courtroom After Detention',
+        RUS: 'Обвиняемый освобождён из зала суда после ареста',
+        TUR: 'Tutuklu Sanık Duruşma Salonundan Serbest Bırakıldı',
+      },
+      description: {
+        GEO: 'სსკ 117-ე მუხლით მიმდინარე საქმეში დაცვის სტრატეგია და მტკიცებულებათა ანალიზი.',
+        ENG: 'How GLC defense counsel challenged the charge under Article 117 through witness and evidence audit.',
+        RUS: 'Как защита GLC добилась освобождения в деле по статье 117 УК Грузии.',
+        TUR: 'TCK 117 kapsamındaki davada delil incelemesi ve savunma stratejimiz.',
+      },
+    },
+    {
+      to: '/practice-areas/corporate-law',
+      tag: { GEO: 'პრაქტიკა', ENG: 'Practice Area', RUS: 'Услуга', TUR: 'Uzmanlık' },
+      title: {
+        GEO: 'კორპორაციული და ბიზნეს სამართალი',
+        ENG: 'Corporate & Business Law',
+        RUS: 'Корпоративное и бизнес-право',
+        TUR: 'Şirketler ve Ticaret Hukuku',
+      },
+      description: {
+        GEO: 'საწარმოთა სამართლებრივი აუდიტი, კომპლაენსი და ბიზნესის რისკების პრევენცია.',
+        ENG: 'Corporate governance, compliance structuring, and representation in commercial disputes.',
+        RUS: 'Корпоративное управление, комплаенс и защита интересов бизнеса в суде.',
+        TUR: 'Şirket yönetimi, uyum süreçleri ve ticari uyuşmazlıklarda temsil.',
+      },
+    },
+  ],
+  family: [
+    {
+      to: '/blogs/inheritance-and-wills-in-georgia',
+      tag: { GEO: 'ბლოგი', ENG: 'Legal Guide', RUS: 'Гайд', TUR: 'Rehber' },
+      title: {
+        GEO: 'მემკვიდრეობა და ანდერძი საქართველოში',
+        ENG: 'Inheritance and Wills in Georgia',
+        RUS: 'Наследство и завещания в Грузии',
+        TUR: 'Gürcistan’da Miras ve Vasiyetname',
+      },
+      description: {
+        GEO: 'სამკვიდროს გახსნის 6-თვიანი ვადა, რიგითობა, სავალდებულო წილი და ანდერძის ფორმები.',
+        ENG: 'Six-month acceptance deadline, order of heirs, forced share rules, and notarized will requirements.',
+        RUS: 'Шестимесячный срок принятия наследства, очереди наследников, обязательная доля и завещание.',
+        TUR: 'Altı aylık kabul süresi, mirasçı sırası, saklı pay ve noter onaylı vasiyetname kuralları.',
+      },
+    },
+    {
+      to: '/blogs/rogor-shevarchioth-iuridiuli-kompania',
+      tag: { GEO: 'ბლოგი', ENG: 'Article', RUS: 'Статья', TUR: 'Makale' },
+      title: {
+        GEO: 'როგორ შევარჩიოთ სწორი იურიდიული კომპანია',
+        ENG: 'How to Choose the Right Law Firm in Georgia',
+        RUS: 'Как выбрать юридическую компанию в Грузии',
+        TUR: 'Gürcistan’da Doğru Hukuk Bürosu Nasıl Seçilir',
+      },
+      description: {
+        GEO: 'ადვოკატთა ასოციაციის სტატუსის გადამოწმება, ხელშეკრულების პირობები და პრაქტიკული კრიტერიუმები.',
+        ENG: 'Practical checks on Bar status, written fee agreements, and communication transparency.',
+        RUS: 'Проверка статуса адвоката, письменный договор и критерии выбора юридической команды.',
+        TUR: 'Baro kaydı doğrulama, yazılı sözleşme şartları ve avukat seçim kriterleri.',
+      },
+    },
+    {
+      to: '/practice-areas/real-estate-law',
+      tag: { GEO: 'პრაქტიკა', ENG: 'Practice Area', RUS: 'Услуга', TUR: 'Uzmanlık' },
+      title: {
+        GEO: 'უძრავი ქონებისა და მიწის სამართალი',
+        ENG: 'Real Estate & Property Law',
+        RUS: 'Недвижимость и земельное право',
+        TUR: 'Gayrimenkul ve Tapu Hukuku',
+      },
+      description: {
+        GEO: 'ქონების გაყოფა, სამემკვიდრეო უძრავი ქონების რეგისტრაცია და საჯარო რეესტრის წარმოება.',
+        ENG: 'Title verification, inherited property registration, and joint asset protection in Georgia.',
+        RUS: 'Проверка титула, регистрация унаследованной недвижимости и защита прав собственности.',
+        TUR: 'Tapu incelemesi, miras kalan taşınmaz tescili ve mülkiyet haklarının korunması.',
+      },
+    },
+  ],
+  'real-estate': [
+    {
+      to: '/blogs/inheritance-and-wills-in-georgia',
+      tag: { GEO: 'ბლოგი', ENG: 'Legal Guide', RUS: 'Гайд', TUR: 'Rehber' },
+      title: {
+        GEO: 'მემკვიდრეობა და ანდერძი საქართველოში',
+        ENG: 'Inheritance and Wills in Georgia',
+        RUS: 'Наследство и завещания в Грузии',
+        TUR: 'Gürcistan’da Miras ve Vasiyetname',
+      },
+      description: {
+        GEO: 'უძრავი ქონების მემკვიდრეობით გადაცემა, სამკვიდრო მოწმობა და რეესტრში რეგისტრაცია.',
+        ENG: 'Transferring real estate through inheritance, certificate deadlines, and registry compliance.',
+        RUS: 'Переход недвижимости по наследству, сроки оформления свидетельства и регистрация.',
+        TUR: 'Taşınmazın miras yoluyla devri, veraset ilamı süreçleri ve tapu tescili.',
+      },
+    },
+    {
+      to: '/blogs/rogor-shevarchioth-iuridiuli-kompania',
+      tag: { GEO: 'ბლოგი', ENG: 'Article', RUS: 'Статья', TUR: 'Makale' },
+      title: {
+        GEO: 'როგორ შევარჩიოთ სწორი იურიდიული კომპანია',
+        ENG: 'How to Choose the Right Law Firm in Georgia',
+        RUS: 'Как выбрать юридическую компанию в Грузии',
+        TUR: 'Gürcistan’da Doğru Hukuk Bürosu Nasıl Seçilir',
+      },
+      description: {
+        GEO: 'როგორ შევაფასოთ იურიდიული გუნდი ქონებრივი გარიგებისა თუ ინვესტიციის დაწყებამდე.',
+        ENG: 'Key due-diligence checks before signing property contracts or cross-border investments.',
+        RUS: 'Что проверить при выборе юриста до заключения сделки с недвижимостью.',
+        TUR: 'Gayrimenkul sözleşmesi veya yatırım öncesinde hukuk bürosu değerlendirme rehberi.',
+      },
+    },
+    {
+      to: '/practice-areas/corporate-law',
+      tag: { GEO: 'პრაქტიკა', ENG: 'Practice Area', RUS: 'Услуга', TUR: 'Uzmanlık' },
+      title: {
+        GEO: 'კორპორაციული და ბიზნეს სამართალი',
+        ENG: 'Corporate & Business Law',
+        RUS: 'Корпоративное и бизнес-право',
+        TUR: 'Şirketler ve Ticaret Hukuku',
+      },
+      description: {
+        GEO: 'კომერციული ქონების სტრუქტურირება, საინვესტიციო პროექტები და კომპანიების რეგისტრაცია.',
+        ENG: 'Commercial property structuring, SPV formation, and cross-border investment advisory.',
+        RUS: 'Структурирование коммерческих активов, регистрация компаний и сопровождение инвестиций.',
+        TUR: 'Ticari gayrimenkul yapılandırması, şirket kuruluşu ve yatırım danışmanlığı.',
+      },
+    },
+  ],
+  corporate: [
+    {
+      to: '/blogs/rogor-shevarchioth-iuridiuli-kompania',
+      tag: { GEO: 'ბლოგი', ENG: 'Article', RUS: 'Статья', TUR: 'Makale' },
+      title: {
+        GEO: 'როგორ შევარჩიოთ სწორი იურიდიული კომპანია',
+        ENG: 'How to Choose the Right Law Firm in Georgia',
+        RUS: 'Как выбрать юридическую компанию в Грузии',
+        TUR: 'Gürcistan’da Doğru Hukuk Bürosu Nasıl Seçilir',
+      },
+      description: {
+        GEO: 'როდის სჭირდება კომპანიას მუდმივი იურიდიული აუთსორსინგი, ხელშეკრულებების აუდიტი და რეგისტრაციის კონტროლი.',
+        ENG: 'When a business benefits from ongoing legal outsourcing, written scopes, and corporate counsel.',
+        RUS: 'Когда бизнесу нужен постоянный юридический аутсорсинг и на что смотреть в договоре.',
+        TUR: 'Şirketler için sürekli hukuk danışmanlığı, sözleşme kapsamı ve seçim kriterleri.',
+      },
+    },
+    {
+      to: '/practice-areas/real-estate-law',
+      tag: { GEO: 'პრაქტიკა', ENG: 'Practice Area', RUS: 'Услуга', TUR: 'Uzmanlık' },
+      title: {
+        GEO: 'უძრავი ქონებისა და მიწის სამართალი',
+        ENG: 'Real Estate & Property Law',
+        RUS: 'Недвижимость и земельное право',
+        TUR: 'Gayrimenkul ve Tapu Hukuku',
+      },
+      description: {
+        GEO: 'დეველოპერული პროექტები, კომერციული იჯარა, ნასყიდობა და საჯარო რეესტრში რეგისტრაცია.',
+        ENG: 'Development due diligence, commercial leases, and property asset acquisitions in Georgia.',
+        RUS: 'Юридическая проверка объектов, коммерческая аренда и сделки с землёй и застройкой.',
+        TUR: 'Geliştirme projeleri, ticari kira sözleşmeleri ve taşınmaz satın alma süreçleri.',
+      },
+    },
+    {
+      to: '/practice-areas/family-law',
+      tag: { GEO: 'პრაქტიკა', ENG: 'Practice Area', RUS: 'Услуга', TUR: 'Uzmanlık' },
+      title: {
+        GEO: 'საოჯახო და სამემკვიდრეო სამართალი',
+        ENG: 'Family & Inheritance Law',
+        RUS: 'Семейное и наследственное право',
+        TUR: 'Aile ve Miras Hukuku',
+      },
+      description: {
+        GEO: 'საოჯახო აქტივების, წილებისა და სამემკვიდრეო მემკვიდრეობის დაგეგმვა ბიზნესის მფლობელთათვის.',
+        ENG: 'Succession planning, matrimonial asset protection, and estate continuity for founders.',
+        RUS: 'Защита семейных активов, долей бизнеса и наследственное планирование.',
+        TUR: 'Aile varlıklarının korunması, ortaklık payları ve miras planlaması.',
+      },
+    },
+  ],
+};
+
+const RELATED_HEADINGS: Record<Language, { badge: string; title: string; readMore: string }> = {
+  GEO: {
+    badge: 'დაკავშირებული მასალები',
+    title: 'სასარგებლო პუბლიკაციები და მომიჯნავე პრაქტიკები',
+    readMore: 'გადასვლა',
+  },
+  ENG: {
+    badge: 'Related Resources',
+    title: 'Guides & Complementary Practice Areas',
+    readMore: 'Explore',
+  },
+  RUS: {
+    badge: 'Полезные материалы',
+    title: 'Публикации и смежные практики',
+    readMore: 'Подробнее',
+  },
+  TUR: {
+    badge: 'İlgili Kaynaklar',
+    title: 'Rehberler ve İlgili Uzmanlık Alanları',
+    readMore: 'İncele',
+  },
+};
+
+export function PracticeRelatedLinks({ practiceKey }: { practiceKey: PracticeLinkKey }) {
+  const { language } = useLanguage();
+  const items = PRACTICE_RELATED_DATA[practiceKey];
+  const heading = RELATED_HEADINGS[language] || RELATED_HEADINGS.GEO;
+
+  return (
+    <section
+      aria-labelledby={`related-links-${practiceKey}`}
+      className="relative z-20 w-full bg-[#090D16] border-b border-[#D3AF37]/15 text-[#F2ECEC] py-16 sm:py-20 px-4 sm:px-8 lg:px-12"
+      style={{ backgroundColor: '#090D16' }}
+    >
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col items-start sm:items-center sm:text-center mb-10 sm:mb-12">
+          <div className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#D3AF37]/35 bg-[#0E1322]/90 mb-3">
+            <span className="font-geist font-bold text-xs uppercase tracking-[0.2em] text-[#D3AF37]">
+              {heading.badge}
+            </span>
+          </div>
+          <h2
+            id={`related-links-${practiceKey}`}
+            className="font-big-shoulders font-[900] uppercase text-2xl sm:text-4xl text-white tracking-tight leading-tight"
+          >
+            {heading.title}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          {items.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="group flex flex-col justify-between p-6 sm:p-7 rounded-2xl border border-[#D3AF37]/25 bg-[#0D121F] hover:border-[#D3AF37]/60 hover:bg-[#111829] transition-all duration-300 min-h-[190px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D3AF37]"
+            >
+              <div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full border border-[#D3AF37]/30 bg-[#090D16] text-[11px] font-bold uppercase tracking-wider text-[#D3AF37] mb-4">
+                  {item.tag[language]}
+                </span>
+                <h3 className="font-big-shoulders font-[800] uppercase text-xl sm:text-2xl text-white group-hover:text-[#FEF5CD] transition-colors leading-snug mb-2.5">
+                  {item.title[language]}
+                </h3>
+                <p className="font-geist text-sm text-gray-300/90 leading-relaxed">
+                  {item.description[language]}
+                </p>
+              </div>
+              <div className="mt-5 pt-4 border-t border-white/10 inline-flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#D3AF37] min-h-[44px]">
+                <span>{heading.readMore}</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+

@@ -888,7 +888,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
           ],
         },
         closingNote:
-          '**GLC Law Company**-ის იურიდიული გუნდი სისხლის სამართლის საქმეებს ათწლეულებია უძღვება. ჩვენი გამოცდილება და პრაქტიკა არის თქვენი წარმატების გასაღები. ჩვენ ვუზრუნველყოფთ თქვენს ეფექტურ დაცვას დაკავების პირველივე წუთებიდან სასამართლოში კვალიფიციურ წარმომადგენლობამდე.',
+          '**GLC Law Company**-ის იურიდიული გუნდი [სისხლის სამართლის დაცვის](/practice-areas/criminal-defense) საქმეებს ათწლეულებია უძღვება. ჩვენი გამოცდილება და პრაქტიკა არის თქვენი წარმატების გასაღები. გაეცანით ასევე ჩვენს [სასამართლო პრაქტიკის გამამართლებელ შედეგს](/blogs/grave-bodily-harm-charge-defendant-released) და გზამკვლევს, [როგორ შევარჩიოთ სწორი იურიდიული კომპანია](/blogs/rogor-shevarchioth-iuridiuli-kompania).',
       },
       ENG: {
         intro:
@@ -953,7 +953,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
           ],
         },
         closingNote:
-          'The lawyers of **GLC Law Company** handle criminal cases from Batumi. The key is to have a lawyer from the first minutes of detention. For a consultation call +995 599 27 77 74. If you cannot afford a lawyer, contact the [Legal Aid Service](https://www.legalaid.ge). This article is general information, not legal advice.',
+          'The lawyers of **GLC Law Company** handle [criminal defense cases](/practice-areas/criminal-defense) from Batumi and Tbilisi. The key is to have a lawyer from the first minutes of detention. For a consultation call +995 599 27 77 74. You can also review our [recent courtroom acquittal outcome](/blogs/grave-bodily-harm-charge-defendant-released) and our guide on [how to choose the right law firm in Georgia](/blogs/rogor-shevarchioth-iuridiuli-kompania). If you cannot afford a lawyer, contact the [Legal Aid Service](https://www.legalaid.ge). This article is general information, not legal advice.',
       },
       RUS: {
         intro:
@@ -1018,7 +1018,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
           ],
         },
         closingNote:
-          'Адвокаты **GLC Law Company** ведут уголовные дела из Батуми. Главное - пригласить адвоката с первых минут задержания. Для консультации звоните: +995 599 27 77 74. Если нанять адвоката нет возможности, обратитесь в [Службу юридической помощи](https://www.legalaid.ge). Статья носит общий информационный характер и не заменяет консультацию юриста.',
+          'Адвокаты **GLC Law Company** ведут [уголовные дела](/practice-areas/criminal-defense) в Батуми и Тбилиси. Главное - пригласить адвоката с первых минут задержания. Для консультации звоните: +995 599 27 77 74. Также ознакомьтесь с нашей публикацией об [освобождении подсудимого в зале суда](/blogs/grave-bodily-harm-charge-defendant-released) и руководством, [как выбрать юридическую компанию в Грузии](/blogs/rogor-shevarchioth-iuridiuli-kompania). Если нанять адвоката нет возможности, обратитесь в [Службу юридической помощи](https://www.legalaid.ge). Статья носит общий информационный характер и не заменяет консультацию юриста.',
       },
       TUR: {
         intro:
@@ -1083,7 +1083,7 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
           ],
         },
         closingNote:
-          "**GLC Law Company** avukatları ceza davalarına Batum'dan bakıyor. En önemlisi, gözaltının ilk dakikalarından itibaren yanınızda bir avukat olmasıdır. Danışmak için +995 599 27 77 74 numarasını arayın. Avukat tutamıyorsanız [Hukuki Yardım Servisi](https://www.legalaid.ge) sayfasına başvurabilirsiniz. Bu yazı genel bilgi niteliğindedir, hukuki tavsiye yerine geçmez.",
+          "**GLC Law Company** avukatları [ceza hukuku ve dava savunması](/practice-areas/criminal-defense) alanında Batum ve Tiflis'te hizmet vermektedir. En önemlisi, gözaltının ilk dakikalarından itibaren yanınızda bir avukat olmasıdır. Danışmak için +995 599 27 77 74 numarasını arayın. Ayrıca [mahkeme salonundan tahliye edilen sanık haberimizi](/blogs/grave-bodily-harm-charge-defendant-released) ve [Gürcistan'da doğru hukuk bürosu seçme rehberimizi](/blogs/rogor-shevarchioth-iuridiuli-kompania) inceleyebilirsiniz. Avukat tutamıyorsanız [Hukuki Yardım Servisi](https://www.legalaid.ge) sayfasına başvurabilirsiniz. Bu yazı genel bilgi niteliğindedir, hukuki tavsiye yerine geçmez.",
       },
     },
   },

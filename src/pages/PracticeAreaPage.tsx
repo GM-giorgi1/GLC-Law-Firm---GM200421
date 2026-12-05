@@ -11,6 +11,7 @@ import RealEstatePage from '@/src/pages/RealEstatePage';
 import FamilyLawPage from '@/src/pages/FamilyLawPage';
 import CorporateLawPage from '@/src/pages/CorporateLawPage';
 import SeoHead, { SITE_URL } from '@/src/components/common/SeoHead';
+import { PracticeRelatedLinks } from '@/src/components/practice/PracticeSections';
 import { useLanguage } from '@/src/context/LanguageContext';
 
 export const PracticeAreaPage: React.FC = () => {
@@ -94,6 +95,9 @@ export const PracticeAreaPage: React.FC = () => {
 
       {/* 4. 4 Stages of Procedural Protocol: Brushed Charcoal Obsidian (#0D121F) */}
       <Process />
+
+      {/* Related Guides & Practice Links */}
+      <PracticeRelatedLinks practiceKey="criminal" />
 
       {/* 5. Dedicated Criminal Defense Client Testimonials */}
       <Testimonials practiceKey="criminal" />

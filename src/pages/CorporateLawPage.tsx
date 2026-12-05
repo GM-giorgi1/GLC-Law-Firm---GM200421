@@ -16,7 +16,7 @@ import GlobalNavbar from '@/src/components/common/GlobalNavbar';
 import CurtainIntro from '@/src/components/common/CurtainIntro';
 import ConsultationModal from '@/src/components/common/ConsultationModal';
 import ScrollLetterReveal from '@/src/components/common/ScrollLetterReveal';
-import { PracticePillarsBento, PracticeProtocolGrid } from '@/src/components/practice/PracticeSections';
+import { PracticePillarsBento, PracticeProtocolGrid, PracticeRelatedLinks } from '@/src/components/practice/PracticeSections';
 import SeoHead, { SITE_URL } from '@/src/components/common/SeoHead';
 import Testimonials from '@/components/templates/lawyer-portfolio-landing-page-alex/Testimonials';
 import Contacts from '@/components/templates/lawyer-portfolio-landing-page-alex/Contacts';
@@ -445,6 +445,8 @@ export default function CorporateLawPage() {
         steps={protocolSteps}
       />
 
+      {/* Related Guides & Practice Links */}
+      <PracticeRelatedLinks practiceKey="corporate" />
 
       {/* 5. DEDICATED BUSINESS & CORPORATE CLIENT TESTIMONIALS */}
       <Testimonials practiceKey="corporate" />
