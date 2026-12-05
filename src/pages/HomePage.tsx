@@ -1,54 +1,55 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import GlobalNavbar from '@/src/components/common/GlobalNavbar';
 import Header from '@/components/templates/lawyer-portfolio-landing-page-alex/Header';
-import Aboutme from '@/components/templates/lawyer-portfolio-landing-page-alex/AboutMe';
-import Services from '@/components/templates/lawyer-portfolio-landing-page-alex/Services';
-import Casestudy from '@/components/templates/lawyer-portfolio-landing-page-alex/CaseStudy';
-import Metrics from '@/components/templates/lawyer-portfolio-landing-page-alex/Metrics';
-import Testimonials from '@/components/templates/lawyer-portfolio-landing-page-alex/Testimonials';
-import Price from '@/components/templates/lawyer-portfolio-landing-page-alex/Price';
-import Blogs from '@/components/templates/lawyer-portfolio-landing-page-alex/Blogs';
-import Contacts from '@/components/templates/lawyer-portfolio-landing-page-alex/Contacts';
-import Footer from '@/components/templates/lawyer-portfolio-landing-page-alex/Footer';
 import SeoHead, { buildFirmAndAttorneySchema } from '@/src/components/common/SeoHead';
 import { useLanguage } from '@/src/context/LanguageContext';
-import { scrollToSection } from '@/src/utils/scrollToSection';
+import { scrollToSectionWithRetry } from '@/src/utils/scrollToSection';
+
+// Defer below-the-fold sections (including blogsData) so initial Hero mounts immediately
+const Aboutme = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/AboutMe'));
+const Services = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/Services'));
+const Casestudy = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/CaseStudy'));
+const Metrics = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/Metrics'));
+const Testimonials = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/Testimonials'));
+const Price = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/Price'));
+const Blogs = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/Blogs'));
+const Contacts = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/Contacts'));
+const Footer = lazy(() => import('@/components/templates/lawyer-portfolio-landing-page-alex/Footer'));
 
 export default function HomePage() {
   const { language } = useLanguage();
 
   useEffect(() => {
-    const handleScrollTarget = () => {
-      let target: string | null = null;
-      try {
-        target = sessionStorage.getItem('scroll_target');
-        if (target) {
-          sessionStorage.removeItem('scroll_target');
-        }
-      } catch {
-        target = null;
-      }
-      if (!target && window.location.hash) {
-        const hash = window.location.hash;
-        const match = hash.match(/#(?:.*#)?([a-zA-Z0-9_-]+)$/);
-        if (match && match[1] && match[1] !== '/') {
-          target = match[1];
-        }
-      }
-
+    let target: string | null = null;
+    try {
+      target = sessionStorage.getItem('scroll_target');
       if (target) {
-        const validIds = ['about', 'aboutme', 'services', 'cases', 'testimonials', 'team', 'pricing', 'metrics', 'blogs', 'contact'];
-        if (validIds.includes(target)) {
-          setTimeout(() => {
-            if (!scrollToSection(target!)) {
-              setTimeout(() => scrollToSection(target!), 180);
-            }
-          }, 80);
-        }
+        sessionStorage.removeItem('scroll_target');
       }
-    };
+    } catch {
+      target = null;
+    }
+    if (!target && window.location.hash) {
+      const hash = window.location.hash;
+      const match = hash.match(/#(?:.*#)?([a-zA-Z0-9_-]+)$/);
+      if (match && match[1] && match[1] !== '/') {
+        target = match[1];
+      }
+    }
 
-    handleScrollTarget();
+    if (target) {
+      const validIds = ['about', 'aboutme', 'services', 'cases', 'testimonials', 'team', 'pricing', 'metrics', 'blogs', 'contact'];
+      if (validIds.includes(target)) {
+        let cancelRetry: (() => void) | null = null;
+        const timer = window.setTimeout(() => {
+          cancelRetry = scrollToSectionWithRetry(target!);
+        }, 60);
+        return () => {
+          window.clearTimeout(timer);
+          cancelRetry?.();
+        };
+      }
+    }
   }, []);
 
   const seoTitle =
@@ -84,16 +85,20 @@ export default function HomePage() {
       <GlobalNavbar />
       <main className="min-h-screen bg-[#0B0B0D] text-[#FAFAFB] overflow-x-clip">
         <Header />
-        <Aboutme />
-        <Services />
-        <Casestudy />
-        <Metrics />
-        <Testimonials />
-        <Price />
-        <Blogs />
-        <Contacts />
+        <Suspense fallback={<div className="min-h-[320px] bg-[#0B0B0D]" aria-hidden="true" />}>
+          <Aboutme />
+          <Services />
+          <Casestudy />
+          <Metrics />
+          <Testimonials />
+          <Price />
+          <Blogs />
+          <Contacts />
+        </Suspense>
       </main>
-      <Footer />
+      <Suspense fallback={<div className="min-h-[240px] bg-[#080909]" aria-hidden="true" />}>
+        <Footer />
+      </Suspense>
     </>
   );
 }

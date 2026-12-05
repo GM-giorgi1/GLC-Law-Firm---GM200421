@@ -17,9 +17,10 @@ export interface ScrollLetterRevealProps {
   colorClass?: string;
   gradientClass?: string;
   viewportAmount?: number;
+  immediateVisible?: boolean;
 }
 
-const letterVariant: Variants = {
+const scrollLetterVariant: Variants = {
   hidden: {
     opacity: 0,
     y: 12,
@@ -29,6 +30,21 @@ const letterVariant: Variants = {
     y: 0,
     transition: {
       duration: 0.42,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  },
+};
+
+const immediateLetterVariant: Variants = {
+  hidden: {
+    opacity: 1,
+    y: 5,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.26,
       ease: [0.16, 1, 0.3, 1],
     },
   },
@@ -48,6 +64,7 @@ export default function ScrollLetterReveal({
   colorClass = '',
   gradientClass = '',
   viewportAmount = 0.12,
+  immediateVisible = false,
 }: ScrollLetterRevealProps) {
   const containerRef = useRef<HTMLElement>(null);
   const isMount = triggerMode === 'mount';
@@ -64,9 +81,13 @@ export default function ScrollLetterReveal({
       : text
         ? text.replace(/\s+/g, '').length
         : 0;
-  const maxStaggerWindow = isMount ? 0.55 : 0.48;
+  const maxStaggerWindow = immediateVisible ? 0.22 : isMount ? 0.55 : 0.48;
+  const baseStagger = immediateVisible
+    ? Math.min(stagger, granularity === 'word' ? 0.014 : 0.005)
+    : stagger;
   const effectiveStagger =
-    itemCount > 0 ? Math.min(stagger, maxStaggerWindow / itemCount) : stagger;
+    itemCount > 0 ? Math.min(baseStagger, maxStaggerWindow / itemCount) : baseStagger;
+  const activeLetterVariant = immediateVisible ? immediateLetterVariant : scrollLetterVariant;
 
   const containerVariant: Variants = {
     hidden: { opacity: 1 },
@@ -100,14 +121,14 @@ export default function ScrollLetterReveal({
           return (
             <motion.span
               key={`${word}-${wordIndex}`}
-              variants={letterVariant}
+              variants={activeLetterVariant}
               style={{
                 WebkitBackfaceVisibility: 'hidden',
                 transform: 'translate3d(0,0,0)',
               }}
-              className={`inline-block whitespace-nowrap mr-[0.26em] will-change-[transform,opacity] ${
-                gradientClass || ''
-              } ${isHighlighted ? highlightClass : colorClass}`}
+              className={`inline-block whitespace-nowrap mr-[0.26em] ${
+                immediateVisible ? 'will-change-transform' : 'will-change-[transform,opacity]'
+              } ${gradientClass || ''} ${isHighlighted ? highlightClass : colorClass}`}
             >
               {word}
             </motion.span>
@@ -124,14 +145,14 @@ export default function ScrollLetterReveal({
             {word.split('').map((char, charIndex) => (
               <motion.span
                 key={`${char}-${charIndex}`}
-                variants={letterVariant}
+                variants={activeLetterVariant}
                 style={{
                   WebkitBackfaceVisibility: 'hidden',
                   transform: 'translate3d(0,0,0)',
                 }}
-                className={`inline-block will-change-[transform,opacity] ${
-                  isHighlighted ? highlightClass : colorClass
-                }`}
+                className={`inline-block ${
+                  immediateVisible ? 'will-change-transform' : 'will-change-[transform,opacity]'
+                } ${isHighlighted ? highlightClass : colorClass}`}
               >
                 {char}
               </motion.span>
@@ -152,6 +173,7 @@ export function BlurWaveText({
   highlightClass = 'text-[#D3AF37]',
   triggerMode = 'scroll',
   granularity = 'letter',
+  immediateVisible = false,
 }: {
   text: string;
   className?: string;
@@ -160,6 +182,7 @@ export function BlurWaveText({
   highlightClass?: string;
   triggerMode?: 'scroll' | 'mount';
   granularity?: 'letter' | 'word';
+  immediateVisible?: boolean;
 }) {
   return (
     <ScrollLetterReveal
@@ -170,6 +193,7 @@ export function BlurWaveText({
       highlightClass={highlightClass}
       triggerMode={triggerMode}
       granularity={granularity}
+      immediateVisible={immediateVisible}
       once={true}
       stagger={granularity === 'word' ? 0.032 : 0.016}
     />

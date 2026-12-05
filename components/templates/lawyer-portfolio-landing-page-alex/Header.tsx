@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/src/context/LanguageContext';
 import { BlurWaveText } from '@/src/components/common/ScrollLetterReveal';
-import { scrollToSection } from '@/src/utils/scrollToSection';
+import { scrollToSectionWithRetry } from '@/src/utils/scrollToSection';
 
 // Browser subscriptions for smooth continuous scroll animation (SSR-safe via useSyncExternalStore)
 function subscribeResize(callback: () => void) {
@@ -293,17 +293,17 @@ export default function Header() {
           
           {/* Left Text Block */}
           <div className="flex flex-col items-start gap-5 sm:gap-6 md:gap-7 max-w-full lg:max-w-[620px]">
-            {/* Main Title: Crisp letter-by-letter staggered reveal */}
+            {/* Main Title: Immediately visible with gentle compositor settle */}
             <h1 className="font-inter-tight font-medium text-2xl sm:text-3xl md:text-4xl lg:text-[44px] xl:text-[50px] leading-[1.22] pb-1 tracking-tight text-[#FFFEFE]">
-              <BlurWaveText text={tr.hero.mainTitle} delay={0.08} triggerMode="mount" />
+              <BlurWaveText text={tr.hero.mainTitle} delay={0} triggerMode="mount" immediateVisible />
             </h1>
 
-            {/* Subheading Row: Staggered word-by-word reveal */}
+            {/* Subheading Row: Immediately visible with gentle settle */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 1, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-row items-start gap-3.5 sm:gap-4 max-w-[560px]"
+              transition={{ duration: 0.28, delay: 0, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-row items-start gap-3.5 sm:gap-4 max-w-[560px] will-change-transform"
             >
               {/* Pillar Icon Frame */}
               <div className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 mt-0.5 relative flex items-center justify-center">
@@ -323,24 +323,24 @@ export default function Header() {
 
               {/* Subheading Text */}
               <p className="font-inter-tight font-normal text-xs sm:text-sm lg:text-[15px] leading-[1.6] text-[#FFFEFE]/85">
-                <BlurWaveText text={tr.hero.subheading} delay={0.28} triggerMode="mount" granularity="word" />
+                <BlurWaveText text={tr.hero.subheading} delay={0} triggerMode="mount" granularity="word" immediateVisible />
               </p>
             </motion.div>
 
             {/* Primary Consultation Booking CTA Button - Structured with Flexbox with safe gap & relative positioning */}
             <div className="w-full sm:w-auto pt-2 pb-1 relative z-20">
               <motion.div 
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 1, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ 
-                  duration: 0.55, 
-                  delay: 0.44, 
+                  duration: 0.3, 
+                  delay: 0.04, 
                   ease: [0.16, 1, 0.3, 1] 
                 }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => setIsBookingOpen(true)}
-                className="saas-btn-dark inline-flex items-center py-2.5 px-4 sm:py-3 sm:px-6 gap-3 rounded-xl sm:rounded-2xl cursor-pointer pointer-events-auto group select-none overflow-hidden will-change-[transform,opacity]"
+                className="saas-btn-dark inline-flex items-center py-2.5 px-4 sm:py-3 sm:px-6 gap-3 rounded-xl sm:rounded-2xl cursor-pointer pointer-events-auto group select-none overflow-hidden will-change-transform"
               >
                 {/* White Square Icon Box */}
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 group-hover:bg-[#D3AF37] transition-colors duration-300">
@@ -357,14 +357,14 @@ export default function Header() {
 
           {/* Right Card Block (Bar Association Member Badge) */}
           <motion.div 
-            initial={{ opacity: 0, x: 48 }}
+            initial={{ opacity: 1, x: 14 }}
             animate={{ 
               opacity: scrollY > 260 ? 0 : 1, 
               x: scrollY > 260 ? 64 : 0 
             }}
             transition={{ 
-              duration: 0.7, 
-              delay: scrollY > 260 ? 0 : 0.32, 
+              duration: 0.34, 
+              delay: 0, 
               ease: [0.16, 1, 0.3, 1] 
             }}
             className="hidden sm:flex w-[224px] min-h-[230px] p-5 bg-[#0C0D0D]/75 backdrop-blur-md border border-[#D3AF37]/80 rounded-[8px] flex-col justify-between shadow-[0_10px_30px_rgba(0,0,0,0.5)] group hover:border-[#D3AF37] transition-all duration-300 will-change-[transform,opacity]"
@@ -468,10 +468,10 @@ export default function Header() {
             }}
           >
             <motion.span 
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 1, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
-              className="font-antonio font-bold tracking-tighter text-[#D3AF37] uppercase leading-none block select-none whitespace-nowrap text-center transition-colors will-change-[transform,opacity]"
+              transition={{ duration: 0.32, delay: 0.02, ease: [0.16, 1, 0.3, 1] }}
+              className="font-antonio font-bold tracking-tighter text-[#D3AF37] uppercase leading-none block select-none whitespace-nowrap text-center transition-colors will-change-transform"
               style={{
                 fontSize: `${currentFontSize}px`,
               }}
@@ -559,7 +559,7 @@ export default function Header() {
                       if (item.target === 'top') {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       } else {
-                        scrollToSection(item.target);
+                        scrollToSectionWithRetry(item.target);
                       }
                     }}
                     className="font-antonio font-bold text-3xl sm:text-5xl lg:text-6xl text-[#FAFAFB] hover:text-[#D3AF37] transition-colors flex items-center justify-between group py-1 border-b border-white/5 cursor-pointer"

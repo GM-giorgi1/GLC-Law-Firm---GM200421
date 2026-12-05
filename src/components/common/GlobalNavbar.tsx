@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/src/context/LanguageContext';
 import ConsultationModal from '@/src/components/common/ConsultationModal';
-import { scrollToSection } from '@/src/utils/scrollToSection';
+import { scrollToSectionWithRetry } from '@/src/utils/scrollToSection';
 
 export default function GlobalNavbar() {
   const { language, setLanguage, t: tr } = useLanguage();
@@ -75,9 +75,7 @@ export default function GlobalNavbar() {
     setIsPracticeDropdownOpen(false);
 
     if (isHomePage) {
-      if (!scrollToSection(sectionId)) {
-        setTimeout(() => scrollToSection(sectionId), 120);
-      }
+      scrollToSectionWithRetry(sectionId);
     } else {
       try {
         sessionStorage.setItem('scroll_target', sectionId);

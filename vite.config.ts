@@ -224,25 +224,328 @@ interface StaticRouteSpec {
   description: string;
   ogType: 'website' | 'article';
   ogImage: string;
+  preloadImage?: string;
   noIndex?: boolean;
   schema?: Array<Record<string, unknown>>;
   ssrHtml: string;
 }
 
-function buildCriticalDarkHeroHtml({
-  eyebrow,
-  heading,
-  summary,
-  navLinksHtml,
-  bgColor = '#0B0B0D',
+const PUBLIC_WEBP_ASSET_MAP: Record<string, string> = {
+  '/HERO_GUBE.jpeg': '/HERO_GUBE.webp',
+  '/CRIM.jpg': '/CRIM.webp',
+  '/criminalhero.png': '/criminalhero.webp',
+  '/family.png': '/family.webp',
+  '/realestate0.png': '/realestate0.webp',
+  '/corporate.png': '/corporate.webp',
+  '/GUBE1.jpeg': '/GUBE1.webp',
+};
+
+function resolvePublicWebpPath(imgPath: string): string {
+  const normalized = imgPath.startsWith('/.tempmediaStorage/')
+    ? `/${path.basename(imgPath)}`
+    : imgPath;
+  return PUBLIC_WEBP_ASSET_MAP[normalized] || normalized;
+}
+
+function buildStaticNavbarShell(activeRoute: 'home' | 'practice' | 'blogs'): string {
+  const isHome = activeRoute === 'home';
+  const isPractice = activeRoute === 'practice';
+  const isBlogs = activeRoute === 'blogs';
+
+  return `<header data-global-navbar="true" class="fixed top-0 left-0 right-0 w-full z-[80] backdrop-blur-xl bg-[#030508]/85 border-b border-[#D3AF37]/20 shadow-[0_10px_35px_rgba(0,0,0,0.85),0_1px_15px_rgba(211,175,55,0.08)] py-3 sm:py-4" style="position:fixed;top:0;left:0;right:0;z-index:80;background-color:rgba(3,5,8,0.88);border-bottom:1px solid rgba(211,175,55,0.2)">
+    <div class="w-full max-w-[1440px] mx-auto px-3 sm:px-6 md:px-8 lg:px-10 flex items-center justify-between gap-2 sm:gap-4">
+      <a href="/" class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 xl:flex-initial select-none group" aria-label="GLC Law Company Home">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 relative flex items-center justify-center rounded-xl bg-gradient-to-br from-[#1C1C1E] to-[#0B0B0C] border border-[#D3AF37]/50 shadow-[0_0_15px_rgba(211,175,55,0.15)] shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5 sm:w-6 sm:h-6 text-[#D3AF37]" stroke="currentColor" aria-hidden="true">
+            <path d="M12 3v17M5 7h14M5 7l-2.5 5.5a2.5 2.5 0 0 0 5 0L5 7Zm14 0l-2.5 5.5a2.5 2.5 0 0 0 5 0L19 7ZM8 20h8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="flex flex-col min-w-0 flex-1">
+          <span class="font-antonio font-bold text-sm sm:text-lg lg:text-xl tracking-wider uppercase text-white leading-none truncate">GLC LAW COMPANY</span>
+          <span class="text-[9.5px] sm:text-[11px] text-[#D3AF37]/80 tracking-wider sm:tracking-widest uppercase font-inter-tight font-medium mt-0.5 truncate">ადვოკატი გიორგი გუბელაძე</span>
+        </div>
+      </a>
+      <nav aria-label="Primary Navigation" class="hidden xl:flex items-center gap-3 2xl:gap-5 shrink-0 whitespace-nowrap">
+        <a href="/" class="text-xs 2xl:text-sm font-medium tracking-wide py-1.5 px-1 relative ${isHome ? 'text-[#D3AF37] font-semibold' : 'text-gray-300 hover:text-white'}">
+          <span>მთავარი</span>
+          ${isHome ? '<span class="absolute bottom-0 left-1 right-1 h-[2px] bg-[#D3AF37] rounded-full shadow-[0_0_8px_#D3AF37]"></span>' : ''}
+        </a>
+        <a href="/#metrics" class="text-xs 2xl:text-sm font-medium tracking-wide text-gray-300 hover:text-white py-1.5 px-1">ჩვენ შესახებ</a>
+        <a href="/#services" class="text-xs 2xl:text-sm font-medium tracking-wide py-1.5 px-1 inline-flex items-center gap-1 ${isPractice ? 'text-[#D3AF37] font-semibold' : 'text-gray-300 hover:text-white'}">
+          <span>სამართლის სფეროები</span>
+          <svg viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5 opacity-75" stroke="currentColor" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="/#team" class="text-xs 2xl:text-sm font-medium tracking-wide text-gray-300 hover:text-white py-1.5 px-1">ჩვენი გუნდი</a>
+        <a href="/blogs" class="text-xs 2xl:text-sm font-medium tracking-wide py-1.5 px-1 relative ${isBlogs ? 'text-[#D3AF37] font-semibold' : 'text-gray-300 hover:text-white'}">
+          <span>ბლოგები &amp; სიახლეები</span>
+          ${isBlogs ? '<span class="absolute bottom-0 left-1 right-1 h-[2px] bg-[#D3AF37] rounded-full shadow-[0_0_8px_#D3AF37]"></span>' : ''}
+        </a>
+      </nav>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <span class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#D3AF37]/45 bg-[#121214]/90 text-[#D3AF37] text-xs font-bold inline-flex items-center gap-1.5 sm:gap-2 shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+          <svg viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5 text-[#D3AF37] shrink-0" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" stroke-width="2"/></svg>
+          <span class="tracking-wider">GEO</span>
+          <svg viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5 text-[#D3AF37] shrink-0" stroke="currentColor" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <a href="/#contact" class="saas-btn-gold hidden md:inline-flex items-center gap-2 py-2 px-3 lg:px-4 rounded-xl text-xs lg:text-sm font-semibold tracking-wide text-black shadow-md whitespace-nowrap shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5 lg:w-4 lg:h-4 text-black shrink-0" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>კონსულტაციის დაჯავშნა</span>
+        </a>
+        <a href="/#services" aria-label="Open Navigation Menu" class="w-11 h-11 min-w-[44px] min-h-[44px] p-2 rounded-xl border border-[#D3AF37]/35 bg-[#141416]/95 text-white inline-flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5 text-[#D3AF37]" stroke="currentColor" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-width="2" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>`;
+}
+
+function buildStaticFooterLinksShell(blogs: ParsedBlogMeta[]): string {
+  const practiceItems = [
+    { href: '/practice-areas/criminal-defense', label: 'სისხლის სამართალი და დაცვა' },
+    { href: '/practice-areas/family-law', label: 'საოჯახო და მემკვიდრეობითი სამართალი' },
+    { href: '/practice-areas/real-estate-law', label: 'უძრავი ქონება და სახელშეკრულებო სამართალი' },
+    { href: '/practice-areas/corporate-law', label: 'ბიზნესი და კორპორაციული სამართალი' },
+  ];
+
+  return `<footer class="relative w-full bg-[#080909] text-[#FAFAFB] pt-12 pb-8 overflow-hidden border-t border-white/[0.06]" style="background-color:#080909;color:#FAFAFB">
+    <div class="relative z-10 w-full max-w-full px-6 md:px-12 lg:px-[90px]">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-white/[0.08]">
+        <nav aria-label="Footer Navigation" class="flex flex-wrap items-center justify-center gap-6 sm:gap-9">
+          <a href="/" class="text-sm sm:text-base text-gray-400 hover:text-white font-medium">მთავარი</a>
+          <a href="/#metrics" class="text-sm sm:text-base text-gray-400 hover:text-white font-medium">ჩვენ შესახებ</a>
+          <a href="/#services" class="text-sm sm:text-base text-gray-400 hover:text-white font-medium">სამართლის სფეროები</a>
+          <a href="/#team" class="text-sm sm:text-base text-gray-400 hover:text-white font-medium">ჩვენი გუნდი</a>
+          <a href="/blogs" class="text-sm sm:text-base text-gray-400 hover:text-white font-medium">ბლოგები &amp; სიახლეები</a>
+        </nav>
+      </div>
+      <div class="py-8 sm:py-10 border-b border-white/[0.08] grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-widest text-[#D3AF37] mb-3">სამართლის სფეროები</h3>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+            ${practiceItems
+              .map(
+                (item) =>
+                  `<li><a href="${item.href}" class="text-xs sm:text-sm text-gray-300 hover:text-[#D3AF37] inline-flex items-center min-h-[36px]">${item.label}</a></li>`
+              )
+              .join('')}
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-widest text-[#D3AF37] mb-3">სამართლებრივი პუბლიკაციები</h3>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+            ${blogs
+              .map(
+                (b) =>
+                  `<li><a href="/blogs/${b.slug}" class="text-xs sm:text-sm text-gray-300 hover:text-[#D3AF37] inline-flex items-center min-h-[36px] leading-snug">${escapeHtmlAttr(b.title)}</a></li>`
+              )
+              .join('')}
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm">
+          <span class="font-antonio text-[#D3AF37] font-bold tracking-wider uppercase text-sm sm:text-base">GLC Law Company</span>
+          <span class="text-gray-500">-</span>
+          <span class="text-gray-400 font-normal">თქვენი სანდო იურიდიული პარტნიორი საქართველოში</span>
+        </div>
+        <p class="text-xs sm:text-sm text-gray-500 font-normal">© 2026 GLC Law Company. ყველა უფლება დაცულია.</p>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function buildHomepageVisualShell(blogs: ParsedBlogMeta[]): string {
+  return `${buildStaticNavbarShell('home')}
+  <main class="min-h-screen bg-[#0B0B0D] text-[#FAFAFB] overflow-x-clip" style="min-height:100vh;background-color:#0B0B0D;color:#FAFAFB">
+    <header class="relative w-full min-h-screen bg-[#0C0D0D] text-[#FAFAFB] flex flex-col justify-between overflow-hidden select-none pb-6 sm:pb-8 lg:pb-12" style="position:relative;min-height:100vh;background-color:#0C0D0D">
+      <div class="absolute inset-0 z-0" style="position:absolute;inset:0;z-index:0">
+        <img src="/HERO_GUBE.webp" alt="Giorgi Gubeladze - Senior Business Lawyer" fetchpriority="high" decoding="async" class="object-cover object-top lg:object-[center_20%] brightness-[0.88] contrast-[1.05]" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0C0D0D] via-transparent to-[#0C0D0D]/60 opacity-90" style="position:absolute;inset:0;background:linear-gradient(to top,#0C0D0D,transparent,rgba(12,13,13,0.6))"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0C0D0D]/90 via-[#0C0D0D]/50 to-transparent opacity-95 lg:opacity-85" style="position:absolute;inset:0;background:linear-gradient(to right,rgba(12,13,13,0.9),rgba(12,13,13,0.5),transparent)"></div>
+      </div>
+      <div class="relative z-10 w-full max-w-full min-h-screen flex flex-col justify-between px-6 md:px-12 lg:px-[90px] box-border" style="position:relative;z-index:10;padding-top:8px;padding-bottom:16px">
+        <div class="w-full mt-16 sm:mt-20 md:mt-22 lg:mt-24 mb-auto pt-2 pb-6 md:pb-8 lg:pb-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 lg:gap-12">
+          <div class="flex flex-col items-start gap-5 sm:gap-6 md:gap-7 max-w-full lg:max-w-[620px]">
+            <h1 class="font-inter-tight font-medium text-2xl sm:text-3xl md:text-4xl lg:text-[44px] xl:text-[50px] leading-[1.22] pb-1 tracking-tight text-[#FFFEFE]">სანდო იურიდიული პარტნიორი</h1>
+            <div class="flex flex-row items-start gap-3.5 sm:gap-4 max-w-[560px]">
+              <div class="w-5 h-5 sm:w-6 sm:h-6 shrink-0 mt-0.5 relative flex items-center justify-center">
+                <svg viewBox="0 0 24 24" fill="none" class="w-full h-full text-[#D3AF37]" aria-hidden="true">
+                  <rect x="3" y="2" width="18" height="3" rx="0.5" fill="#D3AF37" />
+                  <rect x="4" y="6" width="16" height="2" rx="0.5" fill="#D3AF37" />
+                  <path d="M6 9V18M10 9V18M14 9V18M18 9V18" stroke="#D3AF37" stroke-width="2" stroke-linecap="round" />
+                  <rect x="4" y="19" width="16" height="3" rx="0.5" fill="#D3AF37" />
+                </svg>
+              </div>
+              <p class="font-inter-tight font-normal text-xs sm:text-sm lg:text-[15px] leading-[1.6] text-[#FFFEFE]/85">მრავალწლიანი სასამართლო პრაქტიკითა და სტრატეგიული კონსულტაციით, ჩვენი საქმიანობა ეფუძნება ნდობას, გამჭვირვალობასა და შედეგს.</p>
+            </div>
+            <div class="w-full sm:w-auto pt-2 pb-1 relative z-20">
+              <a href="/#contact" class="saas-btn-dark inline-flex items-center py-2.5 px-4 sm:py-3 sm:px-6 gap-3 rounded-xl sm:rounded-2xl group select-none overflow-hidden">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 sm:w-5 sm:h-5 text-[#030405]" stroke="currentColor" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <span class="font-antonio font-bold text-base sm:text-xl md:text-2xl leading-tight tracking-[-0.02em] text-[#D3AF37] whitespace-nowrap">კონსულტაციის დაჯავშნა</span>
+              </a>
+            </div>
+          </div>
+          <div class="hidden sm:flex w-[224px] min-h-[230px] p-5 bg-[#0C0D0D]/75 backdrop-blur-md border border-[#D3AF37]/80 rounded-[8px] flex-col justify-between shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+            <div class="flex flex-col items-center text-center gap-2">
+              <div class="w-12 h-12 rounded-full bg-[#D3AF37]/10 flex items-center justify-center border border-[#D3AF37]/30 text-[#D3AF37]">
+                <svg viewBox="0 0 48 48" fill="none" class="w-8 h-8" aria-hidden="true">
+                  <path d="M24 10V34M16 16H32M16 16L11 26H21L16 16ZM32 16L27 26H37L32 16Z" stroke="#D3AF37" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 38C8 34 8 26 12 20M36 38C40 34 40 26 36 20" stroke="#D3AF37" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2" />
+                </svg>
+              </div>
+              <span class="font-antonio font-bold text-[16px] sm:text-[18px] tracking-wider text-[#D3AF37] uppercase leading-snug">ადვოკატთა ასოციაციის წევრი</span>
+            </div>
+            <div class="w-full h-[1px] bg-[#D3AF37]/20 my-2"></div>
+            <ul class="space-y-2 py-1 text-[#FFFEFE]/80 font-inter-tight font-medium flex flex-col justify-between">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#D3AF37] shrink-0"></span><span class="text-[14px] sm:text-[15px] leading-snug whitespace-nowrap">პროფესიონალიზმი</span></li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#D3AF37] shrink-0"></span><span class="text-[14px] sm:text-[15px] leading-snug whitespace-nowrap">გამოცდილება</span></li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#D3AF37] shrink-0"></span><span class="text-[14px] sm:text-[15px] leading-snug whitespace-nowrap">შედეგი</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="w-full flex items-center justify-center pb-2 sm:pb-4">
+          <span class="font-antonio font-bold tracking-tighter text-[#D3AF37] uppercase leading-none block select-none whitespace-nowrap text-center text-[36px] sm:text-[64px] md:text-[84px] lg:text-[104px]">GLC Law Company</span>
+        </div>
+      </div>
+    </header>
+  </main>
+  ${buildStaticFooterLinksShell(blogs)}`;
+}
+
+function buildPracticeAreaVisualShell({
+  badge,
+  headline,
+  subLine1,
+  subLine2,
+  ctaLabel,
+  heroImageWebp,
+  heroAlt,
+  headlineGradientClass,
+  blogs,
 }: {
-  eyebrow: string;
-  heading: string;
-  summary: string;
-  navLinksHtml: string;
-  bgColor?: string;
+  badge: string;
+  headline: string;
+  subLine1: string;
+  subLine2: string;
+  ctaLabel: string;
+  heroImageWebp: string;
+  heroAlt: string;
+  headlineGradientClass: string;
+  blogs: ParsedBlogMeta[];
 }): string {
-  return `<main style="min-height:100vh;background:${bgColor};color:#FAFAFB;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem;text-align:center;font-family:'Inter Tight','Noto Sans Georgian',sans-serif;box-sizing:border-box"><span style="font-size:0.75rem;letter-spacing:0.28em;text-transform:uppercase;color:#D3AF37;margin-bottom:0.875rem;font-weight:600">${eyebrow}</span><h1 style="margin:0 0 1rem;max-width:52rem;font-size:clamp(1.6rem,3.6vw,2.75rem);line-height:1.2;font-weight:700;color:#FFFFFF">${heading}</h1><p style="margin:0;max-width:40rem;color:#D1D5DB;font-size:0.95rem;line-height:1.65">${summary}</p><nav aria-label="Primary Navigation" style="margin-top:2rem;display:flex;flex-wrap:wrap;justify-content:center;gap:0.75rem 1.5rem;font-size:0.875rem">${navLinksHtml}</nav></main>`;
+  return `${buildStaticNavbarShell('practice')}
+  <main class="min-h-screen bg-[#030508] text-[#F2ECEC]" style="min-height:100vh;background-color:#030508;color:#F2ECEC">
+    <header class="relative w-full min-h-[90vh] lg:min-h-screen bg-[#030508] border-b border-[#D3AF37]/15 overflow-hidden flex flex-col justify-center items-center pt-32 sm:pt-36 lg:pt-40 pb-20 sm:pb-24 lg:pb-28 px-4 sm:px-8 lg:px-12" style="position:relative;min-height:90vh;background-color:#030508">
+      <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden" style="position:absolute;inset:0;z-index:0">
+        <img src="${heroImageWebp}" alt="${escapeHtmlAttr(heroAlt)}" fetchpriority="high" decoding="async" class="object-cover object-center filter brightness-[0.96] contrast-[1.08]" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />
+        <div class="absolute inset-0 pointer-events-none" style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(3, 5, 8, 0.42) 0%, rgba(3, 5, 8, 0.35) 40%, rgba(3, 5, 8, 0.65) 100%)"></div>
+      </div>
+      <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center">
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#121214]/85 border border-[#D3AF37]/40 shadow-[0_4px_20px_rgba(211,175,55,0.12)] mb-6 sm:mb-8">
+          <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 text-[#D3AF37]" stroke="currentColor" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke-width="2"/><path d="m9 12 2 2 4-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="text-xs sm:text-sm font-geist font-semibold uppercase tracking-[0.2em] text-[#FEF5CD]">${escapeHtmlAttr(badge)}</span>
+        </div>
+        <h1 class="font-big-shoulders font-[900] uppercase text-[38px] sm:text-[56px] md:text-[70px] lg:text-[82px] leading-[1.02] tracking-tight mb-6 sm:mb-8 text-center max-w-4xl">
+          <span class="${headlineGradientClass} block drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">${escapeHtmlAttr(headline)}</span>
+        </h1>
+        <div class="w-full max-w-3xl flex flex-col items-center gap-3.5 sm:gap-4 mb-10 sm:mb-12 px-2">
+          <p class="font-geist text-base sm:text-lg md:text-xl font-medium text-[#FAF8F5] leading-relaxed text-center tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">${escapeHtmlAttr(subLine1)}</p>
+          <p class="font-geist text-sm sm:text-base text-gray-200/95 leading-relaxed text-center max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">${escapeHtmlAttr(subLine2)}</p>
+        </div>
+        <a href="/#contact" class="saas-btn-gold inline-flex items-center justify-center pl-6 pr-4 py-3.5 gap-3 text-[#00070B] rounded-xl font-big-shoulders font-[900] text-lg sm:text-xl uppercase tracking-wider">
+          <span>${escapeHtmlAttr(ctaLabel)}</span>
+          <span class="w-9 h-9 bg-[#030508] rounded-lg flex items-center justify-center text-[#D3AF37]">
+            <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5" stroke="currentColor" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+      </div>
+    </header>
+  </main>
+  ${buildStaticFooterLinksShell(blogs)}`;
+}
+
+function buildBlogListVisualShell(blogs: ParsedBlogMeta[]): string {
+  return `<div class="min-h-screen bg-[#0C0D0D] text-[#FAFAFB] flex flex-col" style="min-height:100vh;background-color:#0C0D0D;color:#FAFAFB">
+    <nav class="sticky top-0 z-50 w-full bg-[#0C0D0D]/90 backdrop-blur-md border-b border-white/[0.08] px-6 sm:px-12 py-3.5 flex items-center justify-between">
+      <a href="/" class="inline-flex items-center gap-2 text-white/80 hover:text-[#D3AF37] text-sm font-medium font-inter-tight">
+        <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 text-[#D3AF37]" stroke="currentColor" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>მთავარ გვერდზე დაბრუნება</span>
+      </a>
+      <span class="font-antonio font-bold text-sm tracking-widest text-[#D3AF37] uppercase">GLC LAW COMPANY</span>
+    </nav>
+    <main class="flex-1 flex flex-col">
+      <section class="relative w-full py-20 sm:py-24 border-b border-[#D3AF37]/20 overflow-hidden bg-[#030508]" style="position:relative;background-color:#030508">
+        <div class="absolute inset-0 w-full h-full pointer-events-none select-none z-0" style="position:absolute;inset:0;z-index:0">
+          <img src="/GM7.webp" alt="GLC Law Legal Insights &amp; Articles" fetchpriority="high" decoding="async" class="object-cover object-center filter brightness-[0.92] contrast-[1.10]" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />
+          <div class="absolute inset-0" style="position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(3, 5, 8, 0.35) 0%, rgba(3, 5, 8, 0.48) 55%, rgba(3, 5, 8, 0.68) 100%)"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0C0D0D] via-transparent to-[#0C0D0D]/30"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 text-center">
+          <div class="flex items-center justify-center gap-2 text-xs font-inter-tight text-white/60 uppercase tracking-widest mb-4">
+            <a href="/" class="hover:text-white">GLC</a>
+            <span class="text-[#D3AF37]">›</span>
+            <span class="text-[#D3AF37] font-semibold">ბლოგები &amp; პუბლიკაციები</span>
+          </div>
+          <h1 class="font-antonio font-bold text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tight text-white mb-5">სამართლებრივი პუბლიკაციები და ბლოგი</h1>
+          <p class="max-w-2xl mx-auto text-sm sm:text-base text-gray-200/90 font-inter-tight leading-relaxed">პრაქტიკული ანალიტიკა, სასამართლო პრეცედენტები და საკანონმდებლო განმარტებები GLC Law Company-ის ადვოკატებისგან.</p>
+        </div>
+      </section>
+      <section class="max-w-7xl mx-auto w-full px-6 sm:px-12 lg:px-16 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${blogs
+          .map(
+            (b) => `<article class="bg-[#121214] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+              <a href="/blogs/${b.slug}" class="block relative aspect-[16/10] bg-[#0B0B0D] overflow-hidden">
+                <img src="${escapeHtmlAttr(resolvePublicWebpPath(b.image))}" alt="${escapeHtmlAttr(b.title)}" decoding="async" class="w-full h-full object-cover" />
+              </a>
+              <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-widest text-[#D3AF37]">${escapeHtmlAttr(b.category)}</span>
+                  <h2 class="mt-2 font-antonio font-bold text-xl text-white leading-snug">
+                    <a href="/blogs/${b.slug}" class="hover:text-[#D3AF37]">${escapeHtmlAttr(b.title)}</a>
+                  </h2>
+                  <p class="mt-2 text-xs sm:text-sm text-gray-400 leading-relaxed">${escapeHtmlAttr(b.excerpt)}</p>
+                </div>
+                <a href="/blogs/${b.slug}" class="text-xs font-semibold uppercase tracking-wider text-[#D3AF37]">წაიკითხეთ სრულად →</a>
+              </div>
+            </article>`
+          )
+          .join('')}
+      </section>
+    </main>
+    ${buildStaticFooterLinksShell(blogs)}
+  </div>`;
+}
+
+function buildBlogPostVisualShell(b: ParsedBlogMeta, blogs: ParsedBlogMeta[]): string {
+  const coverWebp = resolvePublicWebpPath(b.image);
+  return `<div class="min-h-screen bg-[#0C0D0D] text-[#FAFAFB] flex flex-col" style="min-height:100vh;background-color:#0C0D0D;color:#FAFAFB">
+    <nav class="sticky top-0 z-50 w-full bg-[#0C0D0D]/90 backdrop-blur-md border-b border-white/[0.08] px-6 sm:px-12 py-3.5 flex items-center justify-between">
+      <a href="/blogs" class="inline-flex items-center gap-2 text-white/80 hover:text-[#D3AF37] text-sm font-medium font-inter-tight min-h-[44px]">
+        <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 text-[#D3AF37]" stroke="currentColor" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>ყველა პუბლიკაცია</span>
+      </a>
+      <span class="font-antonio font-bold text-sm tracking-widest text-[#D3AF37] uppercase">GLC LAW COMPANY</span>
+    </nav>
+    <main class="flex-1 w-full bg-[#0C0D0D]">
+      <article class="max-w-4xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-16">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-inter-tight text-white/60 uppercase tracking-widest mb-5">
+          <a href="/" class="hover:text-white">GLC</a>
+          <span class="text-[#D3AF37]">›</span>
+          <a href="/blogs" class="hover:text-white">ბლოგი</a>
+          <span class="text-[#D3AF37]">›</span>
+          <span class="text-[#D3AF37] font-semibold">${escapeHtmlAttr(b.category)}</span>
+        </div>
+        <h1 class="font-antonio font-bold text-2xl sm:text-4xl lg:text-[42px] leading-tight text-white mb-5">${escapeHtmlAttr(b.title)}</h1>
+        <p class="text-sm sm:text-base lg:text-lg text-gray-300 font-inter-tight leading-relaxed mb-8">${escapeHtmlAttr(b.excerpt)}</p>
+        <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#D3AF37]/25 bg-[#121214] shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+          <img src="${escapeHtmlAttr(coverWebp)}" alt="${escapeHtmlAttr(b.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
+        </div>
+      </article>
+    </main>
+    ${buildStaticFooterLinksShell(blogs)}
+  </div>`;
 }
 
 function renderRouteHtml(templateHtml: string, spec: StaticRouteSpec): string {
@@ -272,6 +575,7 @@ function renderRouteHtml(templateHtml: string, spec: StaticRouteSpec): string {
   if (spec.noIndex) {
     html = html.replace(/<link rel="canonical"[^>]*\/>\s*/g, '');
     html = html.replace(/<link rel="alternate" hreflang="[^"]*"[^>]*\/>\s*/g, '');
+    html = html.replace(/<link rel="preload" as="image"[^>]*\/>\s*/g, '');
   } else {
     html = html.replace(
       /<link rel="canonical" href="[^"]*" \/>/,
@@ -281,6 +585,12 @@ function renderRouteHtml(templateHtml: string, spec: StaticRouteSpec): string {
       /(<link rel="alternate" hreflang="ka"[^>]*\/>[\s\S]*?<link rel="alternate" hreflang="x-default"[^>]*\/>)/,
       buildHreflangTags(canonicalUrl)
     );
+    if (spec.preloadImage) {
+      html = html.replace(
+        /<link rel="preload" as="image" href="[^"]*"([^>]*)\/>/,
+        `<link rel="preload" as="image" href="${escapeHtmlAttr(spec.preloadImage)}"$1/>`
+      );
+    }
   }
 
   html = html.replace(
@@ -358,6 +668,7 @@ function staticPrerenderPlugin(): Plugin {
             'სისხლის სამართლის გამოცდილი ადვოკატი ბათუმსა და თბილისში: დაცვა გამოძიების ეტაპზე, აღკვეთის ღონისძიება, მტკიცებულებათა აუდიტი და სასამართლო წარმომადგენლობა.',
           ogType: 'website',
           ogImage: '/criminalhero.png',
+          preloadImage: '/criminalhero.webp',
           schema: [
             {
               '@context': 'https://schema.org',
@@ -377,14 +688,16 @@ function staticPrerenderPlugin(): Plugin {
               ],
             },
           ],
-          ssrHtml: buildCriticalDarkHeroHtml({
-            eyebrow: 'CRIMINAL LAW · GLC LAW COMPANY',
-            heading: 'სისხლის სამართალი და დაცვა | GLC Law Company',
-            summary:
-              'დაცვა გამოძიების ეტაპზე, აღკვეთის ღონისძიება, მტკიცებულებათა აუდიტი და სასამართლო წარმომადგენლობა ბათუმსა და თბილისში.',
-            bgColor: '#030508',
-            navLinksHtml:
-              '<a href="/" style="color:#D3AF37;text-decoration:none;font-weight:600">მთავარი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a><a href="/blogs" style="color:#E5E7EB;text-decoration:none">ბლოგი</a>',
+          ssrHtml: buildPracticeAreaVisualShell({
+            badge: 'სრული სისხლისსამართლებრივი დაცვა',
+            headline: 'სისხლის სამართალი და ადვოკატირება',
+            subLine1: 'თავდაუზოგავი ბრძოლა თქვენი თავისუფლებისათვის.',
+            subLine2: '21+ წლიანი გამოცდილება, სწორი სტრატეგია და 24/7 ოპერატიული რეაგირება.',
+            ctaLabel: 'გადაუდებელი კონსულტაცია',
+            heroImageWebp: '/criminalhero.webp',
+            heroAlt: 'GLC Criminal Law Defense Advocacy',
+            headlineGradientClass: 'criminal-gold-gradient',
+            blogs,
           }),
         },
         {
@@ -395,6 +708,7 @@ function staticPrerenderPlugin(): Plugin {
             'საოჯახო და მემკვიდრეობითი დავების კვალიფიციური იურიდიული დახმარება საქართველოში: განქორწინება, ქონების გაყოფა, სამემკვიდრეო უფლებების დაცვა.',
           ogType: 'website',
           ogImage: '/family.png',
+          preloadImage: '/family.webp',
           schema: [
             {
               '@context': 'https://schema.org',
@@ -414,14 +728,16 @@ function staticPrerenderPlugin(): Plugin {
               ],
             },
           ],
-          ssrHtml: buildCriticalDarkHeroHtml({
-            eyebrow: 'FAMILY & INHERITANCE LAW · GLC LAW COMPANY',
-            heading: 'საოჯახო და მემკვიდრეობითი სამართალი | GLC Law Company',
-            summary:
-              'განქორწინება, ქონების გაყოფა, არასრულწლოვნის უფლებები და მემკვიდრეობითი დავები - ინდივიდუალური სამართლებრივი სტრატეგია.',
-            bgColor: '#030508',
-            navLinksHtml:
-              '<a href="/" style="color:#D3AF37;text-decoration:none;font-weight:600">მთავარი</a><a href="/practice-areas/criminal-defense" style="color:#E5E7EB;text-decoration:none">სისხლის სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a><a href="/blogs" style="color:#E5E7EB;text-decoration:none">ბლოგი</a>',
+          ssrHtml: buildPracticeAreaVisualShell({
+            badge: 'ოჯახური აქტივების დაცვა & სამართლებრივი მემკვიდრეობა',
+            headline: 'საოჯახო & მემკვიდრეობითი სამართალი',
+            subLine1: '„ოჯახური და ქონებრივი ინტერესების დაცვა სწორი სტრატეგიით და სამართლებრივი მიდგომით.“',
+            subLine2: '„განქორწინება, ქონების გაყოფა, არასრულწლოვნის უფლებები და მემკვიდრეობითი დავები - ინდივიდუალური სამართლებრივი სტრატეგია და პროფესიული წარმომადგენლობა სასამართლოს ნებისმიერ ინსტანციასა თუ დაწესებულებაში.“',
+            ctaLabel: 'კონსულტაციის დაჯავშნა',
+            heroImageWebp: '/family.webp',
+            heroAlt: 'GLC Family & Inheritance Law',
+            headlineGradientClass: 'family-gold-gradient',
+            blogs,
           }),
         },
         {
@@ -432,6 +748,7 @@ function staticPrerenderPlugin(): Plugin {
             'უძრავი ქონების იურიდიული აუდიტი, გარიგებების სრული სამართლებრივი თანხლება, დეველოპერული და საინვესტიციო დავები ბათუმსა და თბილისში.',
           ogType: 'website',
           ogImage: '/realestate0.png',
+          preloadImage: '/realestate0.webp',
           schema: [
             {
               '@context': 'https://schema.org',
@@ -451,14 +768,16 @@ function staticPrerenderPlugin(): Plugin {
               ],
             },
           ],
-          ssrHtml: buildCriticalDarkHeroHtml({
-            eyebrow: 'REAL ESTATE & CONTRACT LAW · GLC LAW COMPANY',
-            heading: 'უძრავი ქონება და სახელშეკრულებო სამართალი | GLC Law Company',
-            summary:
-              'უძრავი ქონების სრული იურიდიული აუდიტი, რისკების ნიველირება და უსაფრთხო საინვესტიციო გარიგებები საქართველოში.',
-            bgColor: '#030508',
-            navLinksHtml:
-              '<a href="/" style="color:#D3AF37;text-decoration:none;font-weight:600">მთავარი</a><a href="/practice-areas/criminal-defense" style="color:#E5E7EB;text-decoration:none">სისხლის სამართალი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a><a href="/blogs" style="color:#E5E7EB;text-decoration:none">ბლოგი</a>',
+          ssrHtml: buildPracticeAreaVisualShell({
+            badge: 'უსაფრთხო ინვესტიციები & ბიზნეს-კორპორაციული სამართალი',
+            headline: 'უძრავი ქონება & სახელშეკრულებო სამართალი',
+            subLine1: 'თქვენი ქონებრივი ინტერესებისა და ინვესტიციების ურყევი სამართლებრივი გარანტია.',
+            subLine2: 'სრული იურიდიული აუდიტი, რისკების ნიველირება და უსაფრთხო გარიგებები.',
+            ctaLabel: 'კონსულტაციის დაჯავშნა',
+            heroImageWebp: '/realestate0.webp',
+            heroAlt: 'GLC Real Estate & Contract Law',
+            headlineGradientClass: 'realestate-gold-gradient',
+            blogs,
           }),
         },
         {
@@ -469,6 +788,7 @@ function staticPrerenderPlugin(): Plugin {
             'ბიზნესის სტრატეგიული იურიდიული მომსახურება: კორპორაციული მართვა, M&A გარიგებები, კომერციული კონტრაქტები და საარბიტრაჟო დავები.',
           ogType: 'website',
           ogImage: '/corporate.png',
+          preloadImage: '/corporate.webp',
           schema: [
             {
               '@context': 'https://schema.org',
@@ -488,14 +808,16 @@ function staticPrerenderPlugin(): Plugin {
               ],
             },
           ],
-          ssrHtml: buildCriticalDarkHeroHtml({
-            eyebrow: 'BUSINESS & CORPORATE LAW · GLC LAW COMPANY',
-            heading: 'ბიზნესი და კორპორაციული სამართალი | GLC Law Company',
-            summary:
-              'კომპანიების დაფუძნება, M&A ტრანზაქციები, რთული კომერციული ხელშეკრულებები და კორპორაციული დავების გადაწყვეტა.',
-            bgColor: '#030508',
-            navLinksHtml:
-              '<a href="/" style="color:#D3AF37;text-decoration:none;font-weight:600">მთავარი</a><a href="/practice-areas/criminal-defense" style="color:#E5E7EB;text-decoration:none">სისხლის სამართალი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/blogs" style="color:#E5E7EB;text-decoration:none">ბლოგი</a>',
+          ssrHtml: buildPracticeAreaVisualShell({
+            badge: 'კორპორაციული უსაფრთხოება & ბიზნეს-ადვოკატირება',
+            headline: 'ბიზნესი & კორპორაციული სამართალი',
+            subLine1: '„კორპორაციული უსაფრთხოება, სტრატეგიული გარიგებები და ბიზნესის სამართლებრივი მართვა.“',
+            subLine2: '„კომპანიების რეგისტრაცია, M&A ტრანზაქციები, რთული კომერციული ხელშეკრულებები და პარტნიორთა შორის დავების გადაწყვეტა - უმაღლესი კლასის იურიდიული მხარდაჭერა.“',
+            ctaLabel: 'კონსულტაციის დაჯავშნა',
+            heroImageWebp: '/corporate.webp',
+            heroAlt: 'GLC Business & Corporate Law',
+            headlineGradientClass: 'corporate-gold-gradient',
+            blogs,
           }),
         },
         {
@@ -506,6 +828,7 @@ function staticPrerenderPlugin(): Plugin {
             'პრაქტიკული ანალიტიკა, სასამართლო პრეცედენტები და საკანონმდებლო განმარტებები GLC Law Company-ის ადვოკატებისგან.',
           ogType: 'website',
           ogImage: '/GM7.webp',
+          preloadImage: '/GM7.webp',
           schema: [
             {
               '@context': 'https://schema.org',
@@ -523,19 +846,7 @@ function staticPrerenderPlugin(): Plugin {
               ],
             },
           ],
-          ssrHtml: buildCriticalDarkHeroHtml({
-            eyebrow: 'BLOGS & INSIGHTS · GLC LAW COMPANY',
-            heading: 'სამართლებრივი პუბლიკაციები და ბლოგი | GLC Law Company',
-            summary:
-              'პრაქტიკული ანალიტიკა, სასამართლო პრეცედენტები და საკანონმდებლო განმარტებები GLC Law Company-ის ადვოკატებისგან.',
-            bgColor: '#0C0D0D',
-            navLinksHtml: blogs
-              .map(
-                (b) =>
-                  `<a href="/blogs/${b.slug}" style="color:#D3AF37;text-decoration:none;font-weight:500">${escapeHtmlAttr(b.title)}</a>`
-              )
-              .join(''),
-          }),
+          ssrHtml: buildBlogListVisualShell(blogs),
         },
         ...blogs.map((b) => {
           const schemas: Array<Record<string, unknown>> = [
@@ -593,14 +904,6 @@ function staticPrerenderPlugin(): Plugin {
             });
           }
 
-          const siblingBlogLinks = blogs
-            .filter((other) => other.slug !== b.slug)
-            .map(
-              (other) =>
-                `<a href="/blogs/${other.slug}" style="color:#E5E7EB;text-decoration:none">${escapeHtmlAttr(other.title)}</a>`
-            )
-            .join('');
-
           return {
             outFile: `blogs/${b.slug}.html`,
             canonicalPath: `/blogs/${b.slug}`,
@@ -608,14 +911,9 @@ function staticPrerenderPlugin(): Plugin {
             description: b.excerpt,
             ogType: 'article' as const,
             ogImage: b.image.startsWith('/.tempmediaStorage/') ? `/${path.basename(b.image)}` : b.image,
+            preloadImage: resolvePublicWebpPath(b.image),
             schema: schemas,
-            ssrHtml: buildCriticalDarkHeroHtml({
-              eyebrow: `${escapeHtmlAttr(b.category)} · GLC LAW COMPANY`,
-              heading: escapeHtmlAttr(b.title),
-              summary: escapeHtmlAttr(b.excerpt),
-              bgColor: '#0C0D0D',
-              navLinksHtml: `<a href="/blogs" style="color:#D3AF37;text-decoration:none;font-weight:600">ყველა პუბლიკაცია</a><a href="/" style="color:#E5E7EB;text-decoration:none">მთავარი</a><a href="/practice-areas/criminal-defense" style="color:#E5E7EB;text-decoration:none">სისხლის სამართალი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a>${siblingBlogLinks}`,
-            }),
+            ssrHtml: buildBlogPostVisualShell(b, blogs),
           };
         }),
         {
@@ -627,7 +925,7 @@ function staticPrerenderPlugin(): Plugin {
           ogImage: '/HERO_GUBE.jpeg',
           noIndex: true,
           ssrHtml:
-            '<main style="min-height:100vh;background:#0B0B0D;color:#FAFAFB;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;text-align:center;font-family:\'Inter Tight\',\'Noto Sans Georgian\',sans-serif;box-sizing:border-box"><span style="font-size:0.75rem;letter-spacing:0.28em;text-transform:uppercase;color:#D3AF37;margin-bottom:0.75rem">HTTP 404</span><h1 style="margin:0 0 1rem;font-size:2rem;font-weight:700;color:#FFFFFF">404 - გვერდი ვერ მოიძებნა</h1><p style="margin:0;max-width:28rem;color:#9CA3AF;line-height:1.6">მოთხოვნილი მისამართი არ არსებობს ან გადატანილია.</p><a href="/" style="display:inline-flex;align-items:center;justify-content:center;margin-top:1.5rem;padding:0.875rem 1.5rem;border-radius:0.75rem;background:linear-gradient(180deg,#E8C965 0%,#D3AF37 55%,#BA9524 100%);color:#0B0B0D;font-weight:700;text-decoration:none">მთავარ გვერდზე დაბრუნება</a></main>',
+            '<main class="min-h-screen bg-[#0B0B0D] text-[#FAFAFB] flex flex-col items-center justify-center px-6 py-8 text-center font-inter-tight"><span class="text-xs tracking-[0.28em] uppercase text-[#D3AF37] mb-3 font-semibold">HTTP 404</span><h1 class="m-0 mb-4 text-3xl sm:text-4xl font-bold text-white">404 - გვერდი ვერ მოიძებნა</h1><p class="m-0 max-w-md text-gray-400 leading-relaxed">მოთხოვნილი მისამართი არ არსებობს ან გადატანილია.</p><a href="/" class="saas-btn-gold inline-flex items-center justify-center mt-6 px-6 py-3.5 rounded-xl text-[#0B0B0D] font-bold">მთავარ გვერდზე დაბრუნება</a></main>',
         },
       ];
 
@@ -637,22 +935,7 @@ function staticPrerenderPlugin(): Plugin {
         fs.writeFileSync(targetPath, renderRouteHtml(templateHtml, spec), 'utf-8');
       }
 
-      const homeBlogLinks = blogs
-        .map(
-          (b) =>
-            `<a href="/blogs/${b.slug}" style="color:#E5E7EB;text-decoration:none">${escapeHtmlAttr(b.title)}</a>`
-        )
-        .join('');
-
-      const homeSsr = buildCriticalDarkHeroHtml({
-        eyebrow: 'GLC LAW COMPANY · ADVOCATE GIORGI GUBELADZE',
-        heading: 'GLC Law Company | ადვოკატი გიორგი გუბელაძე - ბათუმი და თბილისი',
-        summary:
-          '21+ წლიანი გამოცდილება სისხლის, სამოქალაქო, ადმინისტრაციულ, ბიზნეს და საოჯახო სამართალში.',
-        bgColor: '#0B0B0D',
-        navLinksHtml:
-          `<a href="/practice-areas/criminal-defense" style="color:#D3AF37;text-decoration:none;font-weight:600">სისხლის სამართალი</a><a href="/practice-areas/family-law" style="color:#E5E7EB;text-decoration:none">საოჯახო სამართალი</a><a href="/practice-areas/real-estate-law" style="color:#E5E7EB;text-decoration:none">უძრავი ქონება</a><a href="/practice-areas/corporate-law" style="color:#E5E7EB;text-decoration:none">კორპორაციული სამართალი</a><a href="/blogs" style="color:#E5E7EB;text-decoration:none">ბლოგი</a>${homeBlogLinks}`,
-      });
+      const homeSsr = buildHomepageVisualShell(blogs);
       const updatedIndex = templateHtml.replace(
         /<div id="root"[^>]*><\/div>/,
         `<div id="root" style="min-height:100vh;background-color:#0B0B0D">${homeSsr}</div>`
