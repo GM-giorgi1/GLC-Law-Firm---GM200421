@@ -3,20 +3,96 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.+)/",
       "has": [
         {
           "type": "host",
           "value": "www.glclaw.ge"
         }
       ],
-      "destination": "https://glclaw.ge/:path*",
+      "destination": "https://glclaw.ge/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.glclaw.ge"
+        }
+      ],
+      "destination": "https://glclaw.ge/$1",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/understanding-rights-criminal-investigation",
+      "destination": "https://glclaw.ge/blogs/drug-offences-in-georgia",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/what-to-do-when-served-lawsuit",
+      "destination": "https://glclaw.ge/blogs/inheritance-and-wills-in-georgia",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/5-legal-steps-every-small-business-should-take",
+      "destination": "https://glclaw.ge/blogs/rogor-shevarchioth-iuridiuli-kompania",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/how-to-choose-a-law-firm",
+      "destination": "https://glclaw.ge/blogs/rogor-shevarchioth-iuridiuli-kompania",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/kak-vybrat-yuridicheskuyu-kompaniyu",
+      "destination": "https://glclaw.ge/blogs/rogor-shevarchioth-iuridiuli-kompania",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/hukuk-sirketi-nasil-secilir",
+      "destination": "https://glclaw.ge/blogs/rogor-shevarchioth-iuridiuli-kompania",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/janmrtelobis-mdzime-dazianeba-braldebuli-gatavisufldaa",
+      "destination": "https://glclaw.ge/blogs/grave-bodily-harm-charge-defendant-released",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/janmrtelobis-mdzime-dazianeba-braldebuli-gatavisuflda",
+      "destination": "https://glclaw.ge/blogs/grave-bodily-harm-charge-defendant-released",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/tyazhkiy-vred-zdorovyu-obvinyaemyy-osvobozhden",
+      "destination": "https://glclaw.ge/blogs/grave-bodily-harm-charge-defendant-released",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/agir-yaralama-sanik-serbest",
+      "destination": "https://glclaw.ge/blogs/grave-bodily-harm-charge-defendant-released",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/ai-dipfeik-nudebi-sisxlis-samartlebrivi-pasuxismgebloba",
+      "destination": "https://glclaw.ge/blogs/ai-deepfake-nudes-criminal-liability",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/ai-dipfeyki-obnazhenie-ugolovnaya-otvetstvennost",
+      "destination": "https://glclaw.ge/blogs/ai-deepfake-nudes-criminal-liability",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/yapay-zeka-deepfake-nude-cezai-sorumluluk",
+      "destination": "https://glclaw.ge/blogs/ai-deepfake-nudes-criminal-liability",
       "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|api/|.*\\..*).*)",
+      "source": "/((?!assets/|api/|practice-areas/criminal-defense$|practice-areas/family-law$|practice-areas/real-estate-law$|practice-areas/corporate-law$|blogs$|blogs/inheritance-and-wills-in-georgia$|blogs/rogor-shevarchioth-iuridiuli-kompania$|blogs/drug-offences-in-georgia$|blogs/grave-bodily-harm-charge-defendant-released$|blogs/ai-deepfake-nudes-criminal-liability$|.*\\..*).*)",
       "destination": "/index"
     }
   ],
@@ -24,37 +100,70 @@
     {
       "source": "/sitemap.xml",
       "headers": [
-        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
       ]
     },
     {
       "source": "/robots.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/(.*\\.(?:png|jpe?g|webp|svg|ico|woff2))",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
       ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     }
   ]

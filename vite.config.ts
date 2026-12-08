@@ -3,8 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'fs';
 import { defineConfig, type Plugin } from 'vite';
-
-const SITE_URL = 'https://glclaw.ge';
+import { SITE_URL, syncSitemaps } from './scripts/sitemapGenerator.ts';
 
 function serveTempMediaPlugin(): Plugin {
   return {
@@ -312,43 +311,38 @@ function buildHreflangTags(fullUrl: string): string {
 }
 
 function dynamicSitemapPlugin(): Plugin {
+  const rootDir = import.meta.dirname;
+  const runPublicSync = () => {
+    syncSitemaps(rootDir, { writePublic: true, writeDist: false });
+  };
+
   return {
     name: 'dynamic-sitemap',
+    buildStart() {
+      runPublicSync();
+    },
+    configureServer(server) {
+      runPublicSync();
+      const shouldSyncForFile = (filePath: string) => {
+        const rel = path.relative(rootDir, filePath).replace(/\\/g, '/');
+        return (
+          rel === 'src/App.tsx' ||
+          rel === 'src/data/blogsData.ts' ||
+          rel.startsWith('src/pages/')
+        );
+      };
+      server.watcher.on('change', (filePath) => {
+        if (shouldSyncForFile(filePath)) runPublicSync();
+      });
+      server.watcher.on('add', (filePath) => {
+        if (shouldSyncForFile(filePath)) runPublicSync();
+      });
+      server.watcher.on('unlink', (filePath) => {
+        if (shouldSyncForFile(filePath)) runPublicSync();
+      });
+    },
     writeBundle() {
-      const today = new Date().toISOString().split('T')[0];
-      const baseRoutes = [
-        { path: '/', changefreq: 'weekly', priority: '1.0' },
-        { path: '/practice-areas/criminal-defense', changefreq: 'monthly', priority: '0.9' },
-        { path: '/practice-areas/family-law', changefreq: 'monthly', priority: '0.9' },
-        { path: '/practice-areas/real-estate-law', changefreq: 'monthly', priority: '0.9' },
-        { path: '/practice-areas/corporate-law', changefreq: 'monthly', priority: '0.9' },
-        { path: '/blogs', changefreq: 'weekly', priority: '0.8' },
-      ];
-
-      const blogs = parseBlogsFromSource(import.meta.dirname);
-      const urls = [
-        ...baseRoutes,
-        ...blogs.map((b) => ({
-          path: `/blogs/${b.slug}`,
-          changefreq: 'monthly',
-          priority: '0.7',
-        })),
-      ];
-
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls
-        .map((u) => {
-          const fullUrl = `${SITE_URL}${u.path}`;
-          const alternates = ['ka', 'en', 'ru', 'tr', 'x-default']
-            .map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${fullUrl}" />`)
-            .join('\n');
-          return `  <url>\n    <loc>${fullUrl}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n${alternates}\n  </url>`;
-        })
-        .join('\n')}\n</urlset>\n`;
-
-      const distDir = path.resolve(import.meta.dirname, 'dist');
-      if (fs.existsSync(distDir)) {
-        fs.writeFileSync(path.join(distDir, 'sitemap.xml'), xml, 'utf-8');
-      }
+      syncSitemaps(rootDir, { writePublic: true, writeDist: true });
     },
   };
 }
