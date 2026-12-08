@@ -27,7 +27,7 @@ import SeoHead, { SITE_URL } from '@/src/components/common/SeoHead';
 
 function stripMarkdownForJsonLd(text: string): string {
   return text
-    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)/g, '$1')
+    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)(?:[^()\s]+|\([^()\s]*\))+)\)/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
@@ -50,11 +50,11 @@ function renderInlineBold(text: string): React.ReactNode {
 
 // Safely render inline markdown links ([label](https://... or /path)) and bold (**text**) without raw HTML injection
 function renderRichInline(text: string): React.ReactNode {
-  const tokenRegex = /(\[[^\]]+\]\((?:https?:\/\/|\/)[^)]+\)|\*\*[^*]+\*\*)/g;
+  const tokenRegex = /(\[[^\]]+\]\((?:https?:\/\/|\/)(?:[^()\s]+|\([^()\s]*\))+\)|\*\*[^*]+\*\*)/g;
   const parts = text.split(tokenRegex);
 
   return parts.map((part, idx) => {
-    const linkMatch = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)$/);
+    const linkMatch = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)(?:[^()\s]+|\([^()\s]*\))+)\)$/);
     if (linkMatch) {
       const href = linkMatch[2];
       if (href.startsWith('/')) {
@@ -135,6 +135,14 @@ export default function BlogPostPage() {
     slug === 'agir-yaralama-sanik-serbest'
   ) {
     return <Navigate to="/blogs/grave-bodily-harm-charge-defendant-released" replace />;
+  }
+
+  if (
+    slug === 'ai-dipfeik-nudebi-sisxlis-samartlebrivi-pasuxismgebloba' ||
+    slug === 'ai-dipfeyki-obnazhenie-ugolovnaya-otvetstvennost' ||
+    slug === 'yapay-zeka-deepfake-nude-cezai-sorumluluk'
+  ) {
+    return <Navigate to="/blogs/ai-deepfake-nudes-criminal-liability" replace />;
   }
 
   const post = BLOG_POSTS_DETAIL.find((p) => p.slug === slug);
@@ -423,7 +431,7 @@ export default function BlogPostPage() {
           <Image
             src={post.image}
             fallbackSrc={post.fallbackImage || '/criminalhero.png'}
-            alt={post.alt}
+            alt={post.localizedAlt?.[language] || post.alt}
             fill
             width={1600}
             height={900}
@@ -841,7 +849,7 @@ export default function BlogPostPage() {
                       <Image
                         src={item.image}
                         fallbackSrc={item.fallbackImage || '/criminalhero.png'}
-                        alt={item.alt}
+                        alt={item.localizedAlt?.[language] || item.alt}
                         fill
                         loading="eager"
                         sizes="(max-width: 768px) 82vw, 375px"

@@ -34,7 +34,7 @@ export default function Blogs() {
         excerpt: post.excerpt[language] || post.excerpt.GEO,
         image: post.image,
         fallbackImage: post.fallbackImage,
-        alt: post.alt,
+        alt: post.localizedAlt?.[language] || post.alt,
       })),
     [language]
   );

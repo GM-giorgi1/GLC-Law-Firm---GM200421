@@ -197,7 +197,7 @@ export default function BlogListPage() {
                   <Image
                     src={post.image}
                     fallbackSrc={post.fallbackImage || '/criminalhero.png'}
-                    alt={post.alt}
+                    alt={post.localizedAlt?.[language] || post.alt}
                     fill
                     priority={idx === 0}
                     loading={idx < 3 ? 'eager' : 'lazy'}

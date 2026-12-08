@@ -63,6 +63,12 @@ export interface BlogPostDetail {
   publishedDate?: string;
   schemaType?: 'BlogPosting' | 'NewsArticle';
   alt: string;
+  localizedAlt?: {
+    GEO: string;
+    ENG: string;
+    RUS: string;
+    TUR: string;
+  };
   author: {
     name: string;
     role: {
@@ -1348,6 +1354,436 @@ export const BLOG_POSTS_DETAIL: BlogPostDetail[] = [
           '**GLC Law Company** [ceza davalarına](/practice-areas/criminal-defense) Batum ve Tiflis’ten bakıyor. Siz ya da yakınınız hakkında suçlama yöneltildiyse +995 599 27 77 94 numarasını arayın veya [Hukuki Yardım Servisi](https://www.legalaid.ge)’ne başvurun. Ayrıca [Gürcistan’da uyuşturucu suçları](/blogs/drug-offences-in-georgia) rehberimize göz atabilirsiniz.',
         statutorySummary:
           'Bu yazı bilgilendirme amaçlıdır ve bireysel hukuki tavsiye yerine geçmez, her davanın sonucu farklıdır ve geçmiş sonuç gelecekteki sonucu belirlemez. Tarafların kimlikleri ve dava detayları gizli tutulmuştur.',
+      },
+    },
+  },
+  {
+    id: 5,
+    slug: 'ai-deepfake-nudes-criminal-liability',
+    category: 'სისხლის სამართალი',
+    readTime: '6 წთ საკითხავი',
+    date: {
+      GEO: '2026 წლის 6 დეკემბერი',
+      ENG: '6 December 2026',
+      RUS: '6 декабря 2026 г.',
+      TUR: '6 Aralık 2026',
+    },
+    title: {
+      GEO: 'AI დიპფეიქ ნუდები: როდის ხდება ყალბი სურათი რეალური დანაშაული?',
+      ENG: 'AI Deepfake Nudes: When Does Creating a Fake Image Become a Real Crime?',
+      RUS: 'ИИ-дипфейки с обнажением: когда поддельное изображение становится реальным преступлением?',
+      TUR: 'Yapay Zekâ Deepfake Nude: Sahte Görüntü Ne Zaman Gerçek Bir Suç Olur?',
+    },
+    seoTitle: {
+      GEO: 'AI დიპფეიქ ნუდები: როდის ხდება ყალბი სურათი დანაშაული | GLC Law Company',
+      ENG: 'AI Deepfake Nudes: When Is a Fake Image a Crime? | GLC Law Company',
+      RUS: 'ИИ-дипфейки с обнажением: когда подделка — преступление | GLC Law Company',
+      TUR: 'Yapay Zekâ Deepfake Nude: Sahte Görüntü Ne Zaman Suç? | GLC Law Company',
+    },
+    excerpt: {
+      GEO: 'დანაშაულია თუ არა AI დიპფეიქ ნუდის შექმნა და გავრცელება? საქართველოს სისხლის სამართალი, ევროკავშირის AI აქტის აკრძალვა და ტრანსსასაზღვრო პასუხისმგებლობა.',
+      ENG: 'Is creating or sharing an AI deepfake nude a crime? Georgian criminal law, the EU AI Act ban in force since 2 December 2026, and cross-border liability.',
+      RUS: 'Преступно ли создавать или распространять ИИ-дипфейк с обнажением? Уголовное право Грузии, запрет по AI Act с 2 декабря 2026 года и трансграничная ответственность.',
+      TUR: 'Yapay zekâ deepfake nude üretmek veya paylaşmak suç mu? Gürcistan ceza hukuku, 2 Aralık 2026’dan beri geçerli AI Act yasağı ve sınır ötesi sorumluluk.',
+    },
+    image: '/F.jpg',
+    ogImage: '/F.jpg',
+    fallbackImage: '/criminalhero.png',
+    publishedDate: '2026-12-06',
+    schemaType: 'BlogPosting',
+    alt: 'AI დიპფეიქ ნუდები და სისხლისსამართლებრივი პასუხისმგებლობა საქართველოსა და ევროკავშირში — GLC Law Company',
+    localizedAlt: {
+      GEO: 'AI დიპფეიქ ნუდები და სისხლისსამართლებრივი პასუხისმგებლობა საქართველოსა და ევროკავშირში — GLC Law Company',
+      ENG: 'AI deepfake nudes and criminal liability under Georgian and European Union law — GLC Law Company',
+      RUS: 'ИИ-дипфейки с обнажением и уголовная ответственность по праву Грузии и ЕС — GLC Law Company',
+      TUR: 'Yapay zekâ deepfake nude ve Gürcistan ile AB hukukunda cezai sorumluluk — GLC Law Company',
+    },
+    author: {
+      name: 'გიორგი გუბელაძე',
+      role: {
+        GEO: 'სისხლის სამართლის ადვოკატი & მმართველი პარტნიორი',
+        ENG: 'Criminal Defense Attorney & Managing Partner',
+        RUS: 'Адвокат по уголовным делам и управляющий партнёр',
+        TUR: 'Ceza Avukatı & Yönetici Ortak',
+      },
+      avatar: '/GUBE1.jpeg',
+    },
+    content: {
+      GEO: {
+        intro:
+          'წარმოიდგინეთ, რომ ერთ მზიან დილას იღვიძებთ, თავს ენერგიულად და კარგად გრძნობთ, თან ყავას მიირთმევთ და საყვარელი მუსიკით ტკბებით, თუმცა უცბად ტელეფონს ხსნით და აღმოაჩენთ, **თუ როგორ ვრცელდება მასიურად თქვენი** [**შიშველი დიპფეიქ ფოტოები**](https://www.justice.gov/usao-edny/pr/two-individuals-arrested-publishing-ai-deepfake-pornography-violation-take-it-down-act) **მთელს ინტერნეტში.**\n\nამის მსხვერპლი დღესდღეობით უკვე [ბევრი ადამიანი გახდა](https://www.niassembly.gov.uk/globalassets/documents/raise/publications/2017-2022/2022/justice/0122.pdf), მით უფრო ის, ვინც სოციალურ ქსელებში საკუთარ ფოტოებს აქვეყნებს ხოლმე.\n\n**დღეს უკვე თავისუფლად შესაძლებელია დამნაშავემ თქვენი ნებისმიერი ფოტო გადმოწეროს და ხელოვნური ინტელექტით დააგენერიროს საკმარისად დამაჯერებელი ყალბი ფოტო, რომელიც შესაძლოა დაშანტაჟების მიზნით იყოს გამოყენებული.**\n\nამ საფრთხისგან წინასწარ დაზღვეული არავინ არის, შესაბამისად, **მნიშვნელოვანია წინასწარ იცოდეთ რა არის თქვენი უფლებები და როგორ შეგიძლიათ** [**დაიცვათ**](https://www.resemble.ai/learn/laws-and-regulations) **თავი აღნიშნული შანტაჟისა და დამცირებისაგან.**',
+        sections: [
+          {
+            heading: 'ახალი რეალობა: როგორ იქმნება AI დიპფეიქ ნუდები',
+            statuteRef: 'გენერაციული AI და სინთეზური მასალის სამართლებრივი ბუნება',
+            body: [
+              '[+18 დიპფეიქები](https://www.jurist.org/news/2026/05/us-federal-trade-commission-warns-12-nudify-websites-to-comply-with-take-it-down-act/) იქმნება [გენერაციული მოდელებით](https://openai.com/index/generative-models/), რომლებიც რეალური ადამიანის სახეს სინთეზურ ინტიმურ გამოსახულებაზე ათავსებს. ხშირად მისი გენერირებისათვის ადამიანის ერთი ფოტოც საკმარისია. სწორედ ამ მიზნით არსებობს ე.წ. [**„ნუდიფიკაციის“ აპლიკაციები**](https://commission.europa.eu/news-and-media/news/ai-act-ban-nudification-apps-starts-applying-2026-12-02_en), რომლებიც პროცესს ტექნიკური ცოდნის არმქონე მომხმარებლებს უმარტივებს და საშუალებას აძლევს **ერთი ფოტოთი და პრომპტით დიპფეიქი დააგენერიროს.**',
+              'ეს განსაკუთრებულ სამართლებრივ პრობლემას ქმნის, რადგან [თანხმობის გარეშე ინტიმური გამოსახულებების](https://consumer.ftc.gov/articles/image-based-abuse-what-know-and-do) გავრცელების ტრადიციული დანაშაულები, მათ შორის ის, რასაც ხშირად [**„+18 შურისძიებას“**](https://ir.lawnet.fordham.edu/cgi/viewcontent.cgi?article=5640&context=flr) უწოდებენ, გულისხმობს რეალურ ჩანაწერს, რომელიც მოპოვებულია ან გავრცელებულია.',
+              'დიპფეიქი [პირადი ცხოვრების სივრცეში](https://ora.ox.ac.uk/objects/uuid:2eac4c02-3e4c-4553-bb43-e3584a72ff1c/files/sjd472z87f) შეჭრას არ გულისხმობს, თუმცა ზიანი მაინც დგება. აღნიშნულს იწვევს ის, რომ დაგენერირებული ფოტო/ვიდეო შესაძლოა იყოს ძალიან რეალისტური, [იდენტიფიცირებადი](https://rainn.org/recommendations-for-legislators/ncii-deepfakes/) და მასიურად გავრცელებადი.',
+              '[ევროპის საბჭოს](https://merlin.obs.coe.int/article/10083) მიერ გამოქვეყნებული [დოკუმენტი](https://rm.coe.int/cdpc-aicl-2026-02-discussion-paper-deepfakes-2775-1074-9970-v-1/48802ab5ea) **ინტიმურ კონტენტსა და** [**ბავშვთა სექსუალური ძალადობის**](https://www.europarl.europa.eu/stoa/en/document/EPRS_ATA(2021)690046) **მასალას დიპფეიქების ყველაზე გავრცელებულ კრიმინალურ ინსტრუმენტად ასახელებს.**',
+            ],
+          },
+          {
+            heading: 'როდის ხდება ყალბი გამოსახულება დანაშაული?',
+            statuteRef: 'ქმედების 4 სამართლებრივი კატეგორია',
+            body: [
+              'პასუხი დამოკიდებულია არა მხოლოდ ქმედებაზე, არამედ ტექნოლოგიაზეც. აუცილებელია გაიმიჯნოს ეს 4 სიტუაცია:',
+            ],
+            listItems: [
+              '**შექმნა —** [დიპფეიქის პირადი გამოყენებისთვის](https://www.gov.uk/government/news/government-crackdown-on-explicit-deepfakes) დამზადება ყველაზე რთული შემთხვევაა. ბევრი სისტემა მას დამოუკიდებლად არ სჯის, ხოლო [ევროკავშირის](https://eur-lex.europa.eu/legal-content/EN-BG/ALL/?uri=CELEX:32024L1385) [სისხლისსამართლებრივი დირექტივა](https://eur-lex.europa.eu/eli/dir/2024/1385) მასალის საჯაროდ ხელმისაწვდომად გახდომაზეა ორიენტირებული.',
+              '**გამოქვეყნება და გავრცელება —** კანონმდებელთა უმეტესობა ზღვარს სწორედ აქ ავლებს, რადგან ღირსებისშემლახავი მასალა და შესაბამისად [ზიანი](https://www.qmul.ac.uk/law/news/2025/items/deepfakes-and-the-law-why-britain-needs-stronger-protections-against-technology-facilitated-abuse.html) მაშინ წარმოიშობა, როცა სხვები ამ გამოსახულებას ხედავენ.',
+              '**მუქარა და გამოძალვა —** დიპფეიქის გავრცელებით დაშინება ან/და ამ მუქარით ფულის გამოძალვა ან რაიმე სხვა მოქმედების შესრულება — [**მუქარის, იძულებისა და გამოძალვის შემადგენლობას**](https://www.justice.gov/usao-sdin/pr/fbi-and-partners-issue-national-public-safety-alert-sextortion-schemes) აკმაყოფილებს იმის მიუხედავად, **რეალურია თუ არა სურათი.**',
+              '**არასრულწლოვნები —** ბავშვთა სექსუალური გამოსახულებები ცალკე და [უფრო მკაცრი წესებით რეგულირდება.](https://www.regulation-ai.eu/en/articles/article-5/)',
+            ],
+          },
+          {
+            heading: 'საერთაშორისო სამართლებრივი პასუხი',
+            statuteRef: 'Regulation (EU) 2026/1744 • AI Act • Directive (EU) 2024/1385 • ECHR Art. 8',
+            body: [
+              'ევროკავშირი ორი მიმართულებით მოქმედებს:',
+              '**პირველი ინსტრუმენტებს ეხება —** რეგლამენტმა [(EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), **„ციფრულმა ომნიბუსმა AI-ზე“**, AI აქტის მე-5 მუხლის 1-ელ პუნქტს (ba) და (bb) ქვეპუნქტები დაუმატა.',
+              '2026 წლის 2 დეკემბრიდან ის კრძალავს ისეთი ხელოვნური ინტელექტის (AI) სისტემის ბაზარზე განთავსებას, ექსპლუატაციაში გაშვებას ან გამოყენებას, რომელიც **აგენერირებს ან ცვლის იდენტიფიცირებადი ადამიანის ინტიმური ადგილების ან აშკარად სექსუალური აქტივობის რეალისტურ გამოსახულებას, ვიდეოს ან აუდიოს ამ ადამიანის აშკარა თანხმობის გარეშე** (იხილეთ [რეგლამენტი (EU) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601744)).',
+              '[კომისიის](https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply) ცნობით, აკრძალვას ეროვნული ორგანოები და ხელოვნური ინტელექტის ოფისი ახორციელებენ, ჯარიმა კი 35 მილიონ ევრომდე ან მსოფლიო წლიური ბრუნვის 7%-მდეა.',
+              'თავის მხრივ აღსანიშნავია, რომ [ციფრული სერვისების აქტის](https://digital-strategy.ec.europa.eu/en/policies/digital-services-act) (DSA) საფუძველზე ინფორმაციის მოთხოვნები გაეგზავნათ [Google Play](https://play.google.com/store/games?hl=en)-ს, [Apple App Store](https://www.apple.com/app-store/)-ს, [Google Search](https://www.euronews.com/2026/12/02/a-first-step-or-a-cure-all-how-effective-will-the-eus-nudification-ban-actually-be)-სა და [Meta](https://www.meta.com/)-ს.',
+              '**მეორე მიმართულება სისხლის სამართალშია —** [დირექტივა (EU) 2024/1385](https://eur-lex.europa.eu/eli/dir/2024/1385) წევრ სახელმწიფოებს ავალდებულებს, **დასჯადად გამოაცხადონ ინტიმური ან მანიპულირებული მასალის თანხმობის გარეშე გაზიარება, დიპფეიქების ჩათვლით.** ამ დირექტივის [ტრანსპოზიციის ვადა 2027 წლის 14 ივნისია.](https://www.resemble.ai/laws-and-regulations/eu-cyberviolence-directive-directive-20241385)',
+              'ყურადსაღებია, რომ [ადამიანის უფლებათა ევროპულმა სასამართლომ](https://www.echr.coe.int/) საქმეში [M.Ș.D. v. Romania](https://hudoc.echr.coe.int/eng?i=001-238271) (2024) **კონვენციის მე-8 მუხლის დარღვევა დაადგინა**, რადგან **სისხლისსამართლებრივი ჩარჩო ქალს მისი ინტიმური ფოტოების თანხმობის გარეშე გავრცელებისგან არ იცავდა.**',
+              'ამ შემთხვევაში საქმე რეალურ გამოსახულებებს ეხებოდა, თუმცა ეს უკანასკნელი შესაძლოა გამოყენებულ იქნეს დიპფეიქის გავრცელების შემთხვევაში სამართლებრივ არგუმენტად, როგორც დამხმარე იურიდიული პრაქტიკა.',
+            ],
+          },
+          {
+            heading: 'რას ითვალისწინებს საქართველოს კანონმდებლობა?',
+            statuteRef: 'საქართველოს სისხლის სამართლის კოდექსი: მუხლი 157 და 157¹',
+            body: [
+              'ევროკავშირის სამართალი საქართველოში არ მოქმედებს, შესაბამისად, კითხვა ისაა, ვრცელდება თუ არა რეალურ მასალაზე გათვლილი საქართველოს [სისხლის სამართლის კოდექსი](https://matsne.gov.ge/ka/document/view/16426) ხელოვნური ინტელექტით გენერირებულ მასალაზე.',
+              'ამ თვალსაზრისით ყველაზე ახლოს პირადი ცხოვრების უფლების დამცავი ნორმებია. სისხლის სამართლის კოდექსის [157-ე მუხლი](https://www.matsne.gov.ge/en/document/view/16426) **პირადი ცხოვრების ამსახველ ინფორმაციასა და პერსონალურ მონაცემებს ეხება**, 157 პრიმა მუხლი კი **პირადი ცხოვრების საიდუმლოს.**',
+              'სამართალდამცავი ორგანოები მათ ინტიმური ფოტოებისა და ვიდეოების **უკანონო მოპოვების, შენახვისა და გაზიარების საქმეებზე იყენებენ.** ასეთ საქმეებში ზემოხსენებულ დანაშაულს ხშირად ერთვის თან **მუქარა, ადევნება, იძულება** ან **კომპიუტერულ სისტემაში უნებართვო შეღწევა**, რაც ვითარებას მეტად ამძიმებს. ქართულ სასამართლოს შეუძლია აღნიშნული ნორმები AI დიპფეიქების შემთხვევებზეც გაავრცელოს.',
+            ],
+          },
+          {
+            heading: 'ვინ აგებს პასუხს?',
+            statuteRef: 'შემქმნელი, გამავრცელებელი და ტექნოლოგიური პლატფორმა',
+            body: [
+              'პასუხისმგებლობა არცთუ ისე მარტივია, თუმცა, როგორც წესი, პასუხს აგებს შემქმნელი, რომელიც აქვეყნებს, ხოლო ის პირი, რომელიც გამოსახულებას უბრალოდ აგზავნის, შეიძლება გამავრცელებლის სტატუსით აგებდეს პასუხს.',
+              'უშუალოდ დეველოპერის სისხლისსამართლებრივი თანამონაწილეობა ეროვნულ კანონმდებლობაზე, ცოდნასა და განზრახვაზეა დამოკიდებული.',
+            ],
+          },
+        ],
+        faq: {
+          title: 'ხშირად დასმული კითხვები',
+          items: [
+            {
+              question: 'უკანონოა თუ არა ვინმეს AI დიპფეიქის შექმნა?',
+              answer: [
+                'ეს ქვეყანასა და ქმედებაზეა დამოკიდებული. პირადი ფოტოს შექმნა იშვიათად ისჯება დამოუკიდებლად, თუმცა ევროკავშირში ამ მიზნით შექმნილი AI სისტემები 2026 წლის 2 დეკემბრიდან აკრძალულია, გამოქვეყნება, მუქარა და გამოძალვა კი ფართოდ დასჯადია.',
+              ],
+            },
+            {
+              question: 'დანაშაულია თუ არა AI-ით შექმნილი დიპფეიქის გაზიარება საქართველოში?',
+              answer: [
+                'საქართველოს კანონმდებლობაში სინთეზური +18 გამოსახულებებისთვის ცალკე სისხლისსამართლებრივი ნორმა ცხადად არ არის გათვალისწინებული. მიუხედავად ამისა, მისი გავრცელება და თანმდევი მუქარა-გამოძალვა ჩვეულებრივ დასჯადია.',
+              ],
+            },
+            {
+              question: 'კრძალავს თუ არა ევროკავშირის AI აქტი დიპფეიქ ინტიმურ გამოსახულებებს?',
+              answer: [
+                'კრძალავს AI სისტემებს, რომლებიც იდენტიფიცირებადი ადამიანის რეალისტურ ინტიმურ გამოსახულებებს აშკარა თანხმობის გარეშე აგენერირებს ან ცვლის.',
+              ],
+            },
+            {
+              question: 'რა უნდა გააკეთოს დიპფეიქის გამო დაზარალებულმა?',
+              answer: [
+                'შეინახოს მტკიცებულებები (სკრინშოტები, შეტყობინებები, თარიღები), არ წაშალოს მუქარის შეტყობინებები, მიმართოს დაუყოვნებლივ სამართალდამცავ ორგანოებსა და პლატფორმას და **დროულად** [**მოგვმართოს**](/practice-areas/criminal-defense) **ჩვენ უფლებების ეფექტურად დასაცავად.**',
+              ],
+            },
+          ],
+        },
+        closingTitle: 'სისხლისსამართლებრივი დაცვა და დაზარალებულის უფლებების დაცვა',
+        closingNote:
+          '**GLC Law Company** აწარმოებს [სისხლისსამართლებრივ დაცვასა და წარმომადგენლობას](/practice-areas/criminal-defense) თბილისსა და ბათუმში. თუ დიპფეიქით შანტაჟის, მუქარის ან პირადი ცხოვრების ხელყოფის მსხვერპლი გახდით, დაუყოვნებლივ დაგვიკავშირდით ნომერზე +995 599 27 77 94.\n\nასევე გაეცანით ჩვენს სხვა პუბლიკაციებს სისხლის სამართლის მიმართულებით: [სასამართლო დარბაზიდან გათავისუფლების პრაქტიკა](/blogs/grave-bodily-harm-charge-defendant-released) და [ნარკოდანაშაული საქართველოში](/blogs/drug-offences-in-georgia).',
+        statutorySummary:
+          'წინამდებარე პუბლიკაცია ატარებს ზოგად საინფორმაციო ხასიათს და არ წარმოადგენს ინდივიდუალურ იურიდიულ კონსულტაციას. საერთაშორისო აქტები და საქართველოს სისხლის სამართლის კოდექსის ნორმები მოყვანილია 2026 წლის 6 დეკემბრის მდგომარეობით მოქმედი რედაქციით.',
+      },
+      ENG: {
+        intro:
+          'Imagine waking up on a sunny morning feeling energized and well, sipping coffee and enjoying your favorite music, when you suddenly open your phone and discover **your** [**nude deepfake photos**](https://www.justice.gov/usao-edny/pr/two-individuals-arrested-publishing-ai-deepfake-pornography-violation-take-it-down-act) **spreading rapidly across the internet.**\n\nToday, [many people have already become victims](https://www.niassembly.gov.uk/globalassets/documents/raise/publications/2017-2022/2022/justice/0122.pdf) of this abuse—especially those who regularly share photographs on social media.\n\n**It is now straightforward for a perpetrator to download any of your photos and use artificial intelligence to generate a convincing fake image that can be weaponized for extortion.**\n\nNo one is automatically immune from this risk, which is why **it is vital to know your rights in advance and understand how you can** [**protect yourself**](https://www.resemble.ai/learn/laws-and-regulations) **against such blackmail and humiliation.**',
+        sections: [
+          {
+            heading: 'The new reality: how AI deepfake nudes are created',
+            statuteRef: 'Generative AI and the legal nature of synthetic imagery',
+            body: [
+              '[Adult deepfakes](https://www.jurist.org/news/2026/05/us-federal-trade-commission-warns-12-nudify-websites-to-comply-with-take-it-down-act/) are created with [generative models](https://openai.com/index/generative-models/) that place a real person’s face onto synthetic intimate imagery. Often a single photograph of a person is enough to generate them. Dedicated [**“nudification” apps**](https://commission.europa.eu/news-and-media/news/ai-act-ban-nudification-apps-starts-applying-2026-12-02_en) simplify the process for users without technical expertise and allow them to **generate a deepfake with a single photo and a prompt.**',
+              'This creates a distinct legal problem because traditional offences covering the distribution of [non-consensual intimate images](https://consumer.ftc.gov/articles/image-based-abuse-what-know-and-do)—including what is often referred to as [**“revenge porn”**](https://ir.lawnet.fordham.edu/cgi/viewcontent.cgi?article=5640&context=flr)—presume a real recording that was obtained or leaked.',
+              'Although a deepfake does not involve an intrusion into [a private physical space](https://ora.ox.ac.uk/objects/uuid:2eac4c02-3e4c-4553-bb43-e3584a72ff1c/files/sjd472z87f), serious harm still occurs because the generated photo or video can be highly realistic, [identifiable](https://rainn.org/recommendations-for-legislators/ncii-deepfakes/), and widely circulated.',
+              'A [discussion paper](https://rm.coe.int/cdpc-aicl-2026-02-discussion-paper-deepfakes-2775-1074-9970-v-1/48802ab5ea) published via the [Council of Europe](https://merlin.obs.coe.int/article/10083) **identifies intimate content and** [**child sexual abuse material**](https://www.europarl.europa.eu/stoa/en/document/EPRS_ATA(2021)690046) **as the most widespread criminal uses of deepfakes.**',
+            ],
+          },
+          {
+            heading: 'When does a fake image become a crime?',
+            statuteRef: '4 Legal Categories of Conduct',
+            body: [
+              'The answer depends not only on the conduct itself, but also on how the technology is used. Four distinct situations must be separated:',
+            ],
+            listItems: [
+              '**Creation —** Producing [a deepfake for private use](https://www.gov.uk/government/news/government-crackdown-on-explicit-deepfakes) is the hardest borderline case. Many legal systems do not punish it on its own, while the [European Union’s](https://eur-lex.europa.eu/legal-content/EN-BG/ALL/?uri=CELEX:32024L1385) [criminal-law directive](https://eur-lex.europa.eu/eli/dir/2024/1385) focuses on making the material accessible to the public.',
+              '**Publication and distribution —** Most lawmakers draw the line here because dignity-violating material and resulting [harm](https://www.qmul.ac.uk/law/news/2025/items/deepfakes-and-the-law-why-britain-needs-stronger-protections-against-technology-facilitated-abuse.html) arise once others see the image.',
+              '**Threats and extortion —** Intimidating someone with the release of a deepfake, or using that threat to extort money or compel another act, satisfies [**threat, coercion, and extortion offences**](https://www.justice.gov/usao-sdin/pr/fbi-and-partners-issue-national-public-safety-alert-sextortion-schemes) regardless of **whether the image is real.**',
+              '**Minors —** Sexual depictions involving children are governed separately and under [stricter rules.](https://www.regulation-ai.eu/en/articles/article-5/)',
+            ],
+          },
+          {
+            heading: 'The international legal response',
+            statuteRef: 'Regulation (EU) 2026/1744 • AI Act • Directive (EU) 2024/1385 • ECHR Art. 8',
+            body: [
+              'The European Union acts on two tracks:',
+              '**The first targets the tools —** Regulation [(EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), the **Digital Omnibus on AI**, added points (ba) and (bb) to Article 5(1) of the AI Act.',
+              'Since 2 December 2026, it prohibits placing on the market, putting into service, or using an AI system that **generates or manipulates realistic images, video, or audio of an identifiable person’s intimate parts or explicitly sexual activity without that person’s explicit consent** (see [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601744)).',
+              'According to the [European Commission](https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply), national authorities and the AI Office enforce the ban, with administrative fines reaching up to EUR 35 million or 7% of worldwide annual turnover.',
+              'Notably, formal information requests under the [Digital Services Act](https://digital-strategy.ec.europa.eu/en/policies/digital-services-act) (DSA) have been sent to [Google Play](https://play.google.com/store/games?hl=en), the [Apple App Store](https://www.apple.com/app-store/), [Google Search](https://www.euronews.com/2026/12/02/a-first-step-or-a-cure-all-how-effective-will-the-eus-nudification-ban-actually-be), and [Meta](https://www.meta.com/).',
+              '**The second track is in criminal law —** [Directive (EU) 2024/1385](https://eur-lex.europa.eu/eli/dir/2024/1385) requires member states to **criminalise the non-consensual sharing of intimate or manipulated material, including deepfakes.** The [transposition deadline is 14 June 2027.](https://www.resemble.ai/laws-and-regulations/eu-cyberviolence-directive-directive-20241385)',
+              'Significantly, in [M.Ș.D. v. Romania](https://hudoc.echr.coe.int/eng?i=001-238271) (2024), the [European Court of Human Rights](https://www.echr.coe.int/) **found a violation of Article 8 of the Convention** because **the criminal-law framework failed to protect a woman against the non-consensual dissemination of her intimate photographs.**',
+              'While that judgment concerned real photographs, it can serve as supporting legal authority and a persuasive argument when arguing state protection duties in deepfake distribution cases.',
+            ],
+          },
+          {
+            heading: 'What does Georgian legislation provide?',
+            statuteRef: 'Criminal Code of Georgia: Articles 157 & 157¹',
+            body: [
+              'European Union law does not apply directly in Georgia, so the key question is whether Georgia’s [Criminal Code](https://matsne.gov.ge/ka/document/view/16426), drafted around real material, extends to imagery generated by artificial intelligence.',
+              'The closest safeguards are the provisions protecting privacy. [Article 157](https://www.matsne.gov.ge/en/document/view/16426) of the Criminal Code covers **information reflecting private life and personal data**, while Article 157¹ protects **secrets of private life.**',
+              'Law enforcement authorities apply these provisions in cases involving the **unlawful obtaining, storage, and sharing of intimate photographs and videos.** In such prosecutions, these charges are frequently accompanied by **threats, stalking, coercion**, or **unauthorised access to a computer system**, aggravating the offender’s liability. Georgian courts may also extend the interpretation of these norms to AI deepfake cases.',
+            ],
+          },
+          {
+            heading: 'Who bears responsibility?',
+            statuteRef: 'Creators, Distributors, and Technology Platforms',
+            body: [
+              'Liability is not always straightforward, though as a rule the creator who publishes the material bears primary responsibility, while someone who merely forwards the image may be held liable as a distributor.',
+              'The criminal complicity of a developer depends directly on national criminal law, proven knowledge, and intent.',
+            ],
+          },
+        ],
+        faq: {
+          title: 'Frequently Asked Questions',
+          items: [
+            {
+              question: 'Is it illegal to create an AI deepfake of someone?',
+              answer: [
+                'It depends on the jurisdiction and the specific conduct. Creating an image purely for private use is rarely punished on its own, yet AI systems built for that purpose have been banned in the EU since 2 December 2026, and publication, threats, and extortion are widely punishable.',
+              ],
+            },
+            {
+              question: 'Is sharing an AI-generated deepfake a crime in Georgia?',
+              answer: [
+                'Georgian legislation does not yet include a separate criminal offence expressly naming synthetic +18 imagery. Even so, its distribution and accompanying threats or extortion are generally prosecutable under existing Criminal Code provisions.',
+              ],
+            },
+            {
+              question: 'Does the EU AI Act ban intimate deepfake imagery?',
+              answer: [
+                'Yes—it prohibits AI systems that generate or manipulate realistic intimate imagery of identifiable individuals without their explicit consent.',
+              ],
+            },
+            {
+              question: 'What should a deepfake victim do?',
+              answer: [
+                'Preserve all evidence (screenshots, messages, and dates), do not delete threatening communications, immediately report the incident to law enforcement and the platform, and **timely** [**contact us**](/practice-areas/criminal-defense) **for effective protection of your rights.**',
+              ],
+            },
+          ],
+        },
+        closingTitle: 'Criminal Defense & Victim Rights Protection',
+        closingNote:
+          '**GLC Law Company** provides [criminal defense and courtroom representation](/practice-areas/criminal-defense) in Tbilisi and Batumi. If you have become a victim of deepfake extortion, threats, or privacy violations, contact us immediately on +995 599 27 77 94.\n\nYou can also explore our related criminal-law publications: [Defendant Released from Courtroom in Grave Bodily Harm Case](/blogs/grave-bodily-harm-charge-defendant-released) and [Drug Offences in Georgia](/blogs/drug-offences-in-georgia).',
+        statutorySummary:
+          'This publication is for general informational purposes and does not constitute individual legal advice. International instruments and provisions of the Criminal Code of Georgia are cited as in force on 6 December 2026.',
+      },
+      RUS: {
+        intro:
+          'Представьте, что одним солнечным утром вы просыпаетесь бодрыми и полными сил, пьёте кофе и наслаждаетесь любимой музыкой, но вдруг открываете телефон и обнаруживаете, **как ваши** [**обнажённые дипфейк-фотографии**](https://www.justice.gov/usao-edny/pr/two-individuals-arrested-publishing-ai-deepfake-pornography-violation-take-it-down-act) **массово распространяются по всему интернету.**\n\nЖертвами этого на сегодняшний день уже [стали многие люди](https://www.niassembly.gov.uk/globalassets/documents/raise/publications/2017-2022/2022/justice/0122.pdf), особенно те, кто регулярно публикует свои фотографии в социальных сетях.\n\n**Сегодня злоумышленник может без труда скачать любую вашу фотографию и с помощью искусственного интеллекта сгенерировать достаточно убедительный поддельный снимок, который затем может быть использован для шантажа.**\n\nНикто не застрахован от подобной угрозы заранее, поэтому **важно заранее знать свои права и понимать, как можно** [**защитить себя**](https://www.resemble.ai/learn/laws-and-regulations) **от такого шантажа и унижения.**',
+        sections: [
+          {
+            heading: 'Новая реальность: как создаются ИИ-дипфейки с обнажением',
+            statuteRef: 'Генеративный ИИ и правовая природа синтетических материалов',
+            body: [
+              '[Дипфейки категории +18](https://www.jurist.org/news/2026/05/us-federal-trade-commission-warns-12-nudify-websites-to-comply-with-take-it-down-act/) создаются [генеративными моделями](https://openai.com/index/generative-models/), которые накладывают лицо реального человека на синтетическое интимное изображение. Зачастую для генерации достаточно одной фотографии. Именно для этой цели существуют так называемые [**приложения для «раздевания»**](https://commission.europa.eu/news-and-media/news/ai-act-ban-nudification-apps-starts-applying-2026-12-02_en), которые упрощают процесс пользователям без технических навыков и позволяют **сгенерировать дипфейк по одному фото и текстовому запросу.**',
+              'Это создаёт особую правовую проблему, поскольку традиционные преступления против распространения [интимных изображений без согласия](https://consumer.ftc.gov/articles/image-based-abuse-what-know-and-do), включая то, что часто называют [**«порноместью» (+18)**](https://ir.lawnet.fordham.edu/cgi/viewcontent.cgi?article=5640&context=flr), предполагают реальную запись, которая была добыта или обнародована.',
+              'Хотя дипфейк не означает вторжения в [частное жизненное пространство](https://ora.ox.ac.uk/objects/uuid:2eac4c02-3e4c-4553-bb43-e3584a72ff1c/files/sjd472z87f), вред всё равно наступает: сгенерированное фото или видео может быть крайне реалистичным, [идентифицируемым](https://rainn.org/recommendations-for-legislators/ncii-deepfakes/) и массово распространяемым.',
+              '[Дискуссионный документ](https://rm.coe.int/cdpc-aicl-2026-02-discussion-paper-deepfakes-2775-1074-9970-v-1/48802ab5ea), опубликованный через [Совет Европы](https://merlin.obs.coe.int/article/10083), **называет интимный контент и** [**материалы сексуального насилия над детьми**](https://www.europarl.europa.eu/stoa/en/document/EPRS_ATA(2021)690046) **самыми распространёнными криминальными инструментами с использованием дипфейков.**',
+            ],
+          },
+          {
+            heading: 'Когда поддельное изображение становится преступлением?',
+            statuteRef: '4 правовые категории деяний',
+            body: [
+              'Ответ зависит не только от самого деяния, но и от использования технологии. Необходимо разграничивать четыре ситуации:',
+            ],
+            listItems: [
+              '**Создание —** Изготовление [дипфейка для личного пользования](https://www.gov.uk/government/news/government-crackdown-on-explicit-deepfakes) является самым сложным случаем. Многие правовые системы не наказывают его само по себе, тогда как [уголовно-правовая директива](https://eur-lex.europa.eu/eli/dir/2024/1385) [Европейского союза](https://eur-lex.europa.eu/legal-content/EN-BG/ALL/?uri=CELEX:32024L1385) сосредоточена на доведении материала до публики.',
+              '**Публикация и распространение —** Большинство законодателей проводят границу именно здесь, так как материал, умаляющий достоинство, и соответствующий [вред](https://www.qmul.ac.uk/law/news/2025/items/deepfakes-and-the-law-why-britain-needs-stronger-protections-against-technology-facilitated-abuse.html) возникают тогда, когда изображение видят другие лица.',
+              '**Угрозы и вымогательство —** Запугивание распространением дипфейка и/или вымогательство денег либо понуждение к иным действиям под этой угрозой образуют [**составы угрозы, принуждения и вымогательства**](https://www.justice.gov/usao-sdin/pr/fbi-and-partners-issue-national-public-safety-alert-sextortion-schemes) независимо от того, **реально ли изображение.**',
+              '**Несовершеннолетние —** Сексуальные изображения детей регулируются отдельно и по [более строгим правилам.](https://www.regulation-ai.eu/en/articles/article-5/)',
+            ],
+          },
+          {
+            heading: 'Международный правовой ответ',
+            statuteRef: 'Регламент (ЕС) 2026/1744 • AI Act • Директива (ЕС) 2024/1385 • ст. 8 ЕКПЧ',
+            body: [
+              'Европейский союз действует по двум направлениям:',
+              '**Первое касается инструментов —** Регламент [(ЕС) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), **«Цифровой омнибус по ИИ»**, дополнил пункт 1 статьи 5 AI Act подпунктами (ba) и (bb).',
+              'С 2 декабря 2026 года он запрещает размещение на рынке, ввод в эксплуатацию или использование системы ИИ, которая **генерирует или изменяет реалистичное изображение, видео или аудио интимных частей тела либо откровенно сексуальной активности идентифицируемого человека без его явного согласия** (см. [Регламент (ЕС) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601744)).',
+              'По данным [Еврокомиссии](https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply), соблюдение запрета обеспечивают национальные органы и Офис по ИИ, а штрафы достигают 35 млн евро или 7% мирового годового оборота.',
+              'Примечательно также, что на основании [Акта о цифровых услугах](https://digital-strategy.ec.europa.eu/en/policies/digital-services-act) (DSA) запросы информации были направлены [Google Play](https://play.google.com/store/games?hl=en), [Apple App Store](https://www.apple.com/app-store/), [Google Search](https://www.euronews.com/2026/12/02/a-first-step-or-a-cure-all-how-effective-will-the-eus-nudification-ban-actually-be) и [Meta](https://www.meta.com/).',
+              '**Второе направление относится к уголовному праву —** [Директива (ЕС) 2024/1385](https://eur-lex.europa.eu/eli/dir/2024/1385) обязывает государства-члены **признать наказуемым распространение интимного или манипулированного материала без согласия, включая дипфейки.** Срок [имплементации этой директивы — 14 июня 2027 года.](https://www.resemble.ai/laws-and-regulations/eu-cyberviolence-directive-directive-20241385)',
+              'Особо следует отметить, что [Европейский суд по правам человека](https://www.echr.coe.int/) в деле [M.Ș.D. v. Romania](https://hudoc.echr.coe.int/eng?i=001-238271) (2024) **установил нарушение статьи 8 Конвенции**, так как **уголовно-правовые рамки не защищали женщину от распространения её интимных фотографий без согласия.**',
+              'Хотя данное дело касалось реальных снимков, эта позиция может использоваться при распространении дипфейков в качестве вспомогательной юридической практики и правового аргумента.',
+            ],
+          },
+          {
+            heading: 'Что предусматривает законодательство Грузии?',
+            statuteRef: 'Уголовный кодекс Грузии: статьи 157 и 157¹',
+            body: [
+              'Право ЕС в Грузии не действует, соответственно вопрос заключается в том, распространяется ли [Уголовный кодекс Грузии](https://matsne.gov.ge/ka/document/view/16426), рассчитанный на реальные материалы, на материалы, сгенерированные искусственным интеллектом.',
+              'В этом смысле ближе всего нормы, защищающие право на частную жизнь. [Статья 157](https://www.matsne.gov.ge/en/document/view/16426) Уголовного кодекса касается **информации о частной жизни и персональных данных**, а статья 157¹ — **тайны частной жизни.**',
+              'Правоохранительные органы применяют их в делах о **незаконном получении, хранении и распространении интимных фото и видео.** В подобных делах к указанному обвинению нередко добавляются **угроза, преследование, принуждение** или **несанкционированное проникновение в компьютерную систему**, что ещё больше отягчает ответственность. Грузинский суд вправе применить данные нормы и в делах об ИИ-дипфейках.',
+            ],
+          },
+          {
+            heading: 'Кто несёт ответственность?',
+            statuteRef: 'Создатель, распространитель и технологическая платформа',
+            body: [
+              'Вопрос ответственности не так прост, однако, как правило, отвечает создатель, публикующий материал, а лицо, просто пересылающее изображение, может нести ответственность как распространитель.',
+              'Непосредственное уголовное соучастие разработчика зависит от национального законодательства, осведомлённости и умысла.',
+            ],
+          },
+        ],
+        faq: {
+          title: 'Часто задаваемые вопросы',
+          items: [
+            {
+              question: 'Незаконно ли создавать чей-либо ИИ-дипфейк?',
+              answer: [
+                'Это зависит от страны и конкретного деяния. Создание изображения для личного пользования редко наказывается само по себе, однако в ЕС созданные с этой целью ИИ-системы запрещены с 2 декабря 2026 года, а публикация, угрозы и вымогательство широко наказуемы.',
+              ],
+            },
+            {
+              question: 'Является ли распространение ИИ-дипфейка преступлением в Грузии?',
+              answer: [
+                'В законодательстве Грузии отдельно не выделена специальная уголовная норма прямо для синтетических изображений +18. Тем не менее их распространение, а также сопутствующие угрозы и вымогательство обычно наказуемы по действующим статьям УК.',
+              ],
+            },
+            {
+              question: 'Запрещает ли AI Act ЕС интимные дипфейк-изображения?',
+              answer: [
+                'Он запрещает системы ИИ, которые генерируют или изменяют реалистичные интимные изображения идентифицируемого человека без его явного согласия.',
+              ],
+            },
+            {
+              question: 'Что должен сделать пострадавший от дипфейка?',
+              answer: [
+                'Сохранить доказательства (скриншоты, переписку, даты), не удалять сообщения с угрозами, незамедлительно обратиться в правоохранительные органы и к платформе, а также **своевременно** [**обратиться к нам**](/practice-areas/criminal-defense) **для эффективной защиты прав.**',
+              ],
+            },
+          ],
+        },
+        closingTitle: 'Уголовно-правовая защита и охрана прав пострадавших',
+        closingNote:
+          '**GLC Law Company** осуществляет [уголовную защиту и представительство в суде](/practice-areas/criminal-defense) в Тбилиси и Батуми. Если вы столкнулись с дипфейк-шантажом, угрозами или нарушением неприкосновенности частной жизни, немедленно свяжитесь с нами по телефону +995 599 27 77 94.\n\nТакже ознакомьтесь с нашими публикациями по уголовному праву: [Освобождение обвиняемого из зала суда по делу о тяжком вреде здоровью](/blogs/grave-bodily-harm-charge-defendant-released) и [Наркопреступления в Грузии](/blogs/drug-offences-in-georgia).',
+        statutorySummary:
+          'Настоящая публикация носит общий информационный характер и не является индивидуальной юридической консультацией. Международные акты и нормы Уголовного кодекса Грузии приведены по состоянию на 6 декабря 2026 года.',
+      },
+      TUR: {
+        intro:
+          'Güneşli bir sabah enerjik ve iyi hissederek uyandığınızı, kahvenizi yudumlayıp sevdiğiniz müziğin keyfini çıkardığınızı düşünün; ancak aniden telefonunuzu açtığınızda [**çıplak deepfake fotoğraflarınızın**](https://www.justice.gov/usao-edny/pr/two-individuals-arrested-publishing-ai-deepfake-pornography-violation-take-it-down-act) **tüm internette hızla yayıldığını** görüyorsunuz.\n\nGünümüzde [pek çok kişi şimdiden bunun mağduru olmuştur](https://www.niassembly.gov.uk/globalassets/documents/raise/publications/2017-2022/2022/justice/0122.pdf); özellikle de sosyal medyada kendi fotoğraflarını paylaşan kişiler.\n\n**Artık bir failin herhangi bir fotoğrafınızı indirip yapay zekâ ile son derece inandırıcı sahte bir görüntü üretmesi ve bunu şantaj amacıyla kullanması son derece kolaydır.**\n\nHiç kimse bu riske karşı kendiliğinden güvende değildir; bu nedenle **haklarınızı önceden bilmeniz ve bu tür şantaj ile aşağılanmaya karşı kendinizi nasıl** [**koruyabileceğinizi**](https://www.resemble.ai/learn/laws-and-regulations) **anlamanız büyük önem taşır.**',
+        sections: [
+          {
+            heading: 'Yeni gerçeklik: yapay zekâ deepfake nude’lar nasıl üretilir?',
+            statuteRef: 'Üretken Yapay Zekâ ve Sentetik Materyalin Hukuki Niteliği',
+            body: [
+              '[+18 deepfake içerikler](https://www.jurist.org/news/2026/05/us-federal-trade-commission-warns-12-nudify-websites-to-comply-with-take-it-down-act/), gerçek bir kişinin yüzünü sentetik mahrem görüntülerin üzerine yerleştiren [üretken modellerle](https://openai.com/index/generative-models/) oluşturulur. Çoğu zaman tek bir fotoğraf bile üretim için yeterlidir. Bu amaçla geliştirilen [**“soyma” uygulamaları**](https://commission.europa.eu/news-and-media/news/ai-act-ban-nudification-apps-starts-applying-2026-12-02_en), teknik bilgisi olmayan kullanıcılar için süreci kolaylaştırarak **tek bir fotoğraf ve istem (prompt) ile deepfake üretilmesine** imkân tanır.',
+              'Bu durum özel bir hukuki sorun yaratır; zira çoğu zaman [**“+18 intikam”**](https://ir.lawnet.fordham.edu/cgi/viewcontent.cgi?article=5640&context=flr) olarak da adlandırılan [rızasız mahrem görüntülerin](https://consumer.ftc.gov/articles/image-based-abuse-what-know-and-do) yayılmasına ilişkin geleneksel suçlar, ele geçirilmiş veya sızdırılmış gerçek bir kaydı varsayar.',
+              'Deepfake [özel hayat alanına](https://ora.ox.ac.uk/objects/uuid:2eac4c02-3e4c-4553-bb43-e3584a72ff1c/files/sjd472z87f) doğrudan fiziksel bir müdahale içermese de zarar yine de doğar; çünkü üretilen fotoğraf veya video son derece gerçekçi, [tanınabilir](https://rainn.org/recommendations-for-legislators/ncii-deepfakes/) ve kitlesel olarak yayılabilir niteliktedir.',
+              '[Avrupa Konseyi](https://merlin.obs.coe.int/article/10083) üzerinden yayımlanan bir [belge](https://rm.coe.int/cdpc-aicl-2026-02-discussion-paper-deepfakes-2775-1074-9970-v-1/48802ab5ea), **mahrem içeriği ve** [**çocuk cinsel istismarı materyalini**](https://www.europarl.europa.eu/stoa/en/document/EPRS_ATA(2021)690046) **deepfake’lerin en yaygın suç aracı olarak tanımlamaktadır.**',
+            ],
+          },
+          {
+            heading: 'Sahte bir görüntü ne zaman suç olur?',
+            statuteRef: '4 Hukuki Eylem Kategorisi',
+            body: [
+              'Yanıt yalnızca eyleme değil, teknolojinin nasıl kullanıldığına da bağlıdır. Şu 4 durumun birbirinden ayrılması gerekir:',
+            ],
+            listItems: [
+              '**Üretim —** [Kişisel kullanım için deepfake](https://www.gov.uk/government/news/government-crackdown-on-explicit-deepfakes) üretmek en karmaşık durumdur. Pek çok hukuk sistemi bunu tek başına cezalandırmaz; [Avrupa Birliği’nin](https://eur-lex.europa.eu/legal-content/EN-BG/ALL/?uri=CELEX:32024L1385) [ceza hukuku direktifi](https://eur-lex.europa.eu/eli/dir/2024/1385) ise materyalin kamuya erişilebilir kılınmasına odaklanır.',
+              '**Yayımlama ve dağıtım —** Yasa koyucuların çoğu sınırı tam burada çizer; çünkü onur kırıcı içerik ve buna bağlı [zarar](https://www.qmul.ac.uk/law/news/2025/items/deepfakes-and-the-law-why-britain-needs-stronger-protections-against-technology-facilitated-abuse.html) başkaları bu görüntüyü gördüğünde ortaya çıkar.',
+              '**Tehdit ve şantaj —** Deepfake’i yaymakla korkutmak ve/veya bu tehditle para istemek ya da başka bir davranışa zorlamak, **görüntünün gerçek olup olmadığına bakılmaksızın** [**tehdit, cebir ve şantaj suçlarını**](https://www.justice.gov/usao-sdin/pr/fbi-and-partners-issue-national-public-safety-alert-sextortion-schemes) oluşturur.',
+              '**Çocuklar —** Çocuklara ait cinsel içerikli görüntüler ayrı ve [daha katı kurallarla düzenlenir.](https://www.regulation-ai.eu/en/articles/article-5/)',
+            ],
+          },
+          {
+            heading: 'Uluslararası hukuki yanıt',
+            statuteRef: '(AB) 2026/1744 Tüzüğü • AI Act • (AB) 2024/1385 Direktifi • AİHS m. 8',
+            body: [
+              'Avrupa Birliği iki yönden hareket etmektedir:',
+              '**Birinci yön araçlarla ilgilidir —** Yapay zekâya ilişkin **“Dijital Omnibus”** olan [(AB) 2026/1744 sayılı Tüzük](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), AI Act’in 5. maddesinin 1. fıkrasına (ba) ve (bb) bentlerini eklemiştir.',
+              '2 Aralık 2026’dan itibaren, **tanınabilir bir kişinin mahrem bölgelerinin veya açıkça cinsel faaliyetinin gerçekçi görüntü, video ya da sesini o kişinin açık rızası olmaksızın üreten veya değiştiren** bir yapay zekâ sisteminin piyasaya sürülmesini, hizmete alınmasını veya kullanılmasını yasaklar (bkz. [(AB) 2026/1744 sayılı Tüzük](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601744)).',
+              '[Avrupa Komisyonu’na](https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply) göre yasağı ulusal makamlar ve Yapay Zekâ Ofisi uygular; para cezaları 35 milyon avroya veya küresel yıllık cironun %7’sine kadar ulaşabilir.',
+              'Ayrıca [Dijital Hizmetler Yasası](https://digital-strategy.ec.europa.eu/en/policies/digital-services-act) (DSA) kapsamında [Google Play](https://play.google.com/store/games?hl=en), [Apple App Store](https://www.apple.com/app-store/), [Google Search](https://www.euronews.com/2026/12/02/a-first-step-or-a-cure-all-how-effective-will-the-eus-nudification-ban-actually-be) ve [Meta](https://www.meta.com/)’ya resmi bilgi talepleri gönderilmiştir.',
+              '**İkinci yön ceza hukukundadır —** [(AB) 2024/1385 sayılı Direktif](https://eur-lex.europa.eu/eli/dir/2024/1385), üye devletleri **deepfake’ler dahil mahrem veya manipüle edilmiş materyalin rızasız paylaşımını suç haline getirmekle** yükümlü kılar. Direktifin [iç hukuka aktarım süresi 14 Haziran 2027’dir.](https://www.resemble.ai/laws-and-regulations/eu-cyberviolence-directive-directive-20241385)',
+              'Dikkat çekici biçimde, [Avrupa İnsan Hakları Mahkemesi](https://www.echr.coe.int/) [M.Ș.D. v. Romania](https://hudoc.echr.coe.int/eng?i=001-238271) (2024) kararında, **ceza hukuku çerçevesinin kadını mahrem fotoğraflarının rızasız yayılmasına karşı korumadığı** gerekçesiyle **Sözleşme’nin 8. maddesinin ihlal edildiğine hükmetmiştir.**',
+              'Her ne kadar bu karar gerçek görüntülerle ilgili olsa da, deepfake yayımı vakalarında yardımcı hukuki içtihat ve hukuki argüman olarak kullanılabilir.',
+            ],
+          },
+          {
+            heading: 'Gürcistan mevzuatı ne öngörüyor?',
+            statuteRef: 'Gürcistan Ceza Kanunu: 157 ve 157¹. Maddeler',
+            body: [
+              'Avrupa Birliği hukuku Gürcistan’da doğrudan uygulanmaz; bu nedenle temel soru, gerçek materyal dikkate alınarak hazırlanmış olan Gürcistan [Ceza Kanunu’nun](https://matsne.gov.ge/ka/document/view/16426) yapay zekâ tarafından üretilen materyali kapsayıp kapsamadığıdır.',
+              'Bu açıdan en yakın hükümler özel hayatın gizliliğini koruyan normlardır. Ceza Kanunu’nun [157. maddesi](https://www.matsne.gov.ge/en/document/view/16426) **özel hayata ilişkin bilgi ve kişisel verileri**, 157¹. maddesi ise **özel hayatın sırrını** kapsar.',
+              'Kolluk kuvvetleri bu maddeleri mahrem fotoğraf ve videoların **hukuka aykırı elde edilmesi, saklanması ve paylaşılmasına** ilişkin davalarda uygulamaktadır. Bu tür davalarda çoğu zaman **tehdit, ısrarlı takip, cebir** veya **bilgisayar sistemine izinsiz erişim** suçları da dosyaya eklenerek durumu ağırlaştırır. Gürcistan mahkemeleri bu normları yapay zekâ deepfake vakalarına da uygulayabilir.',
+            ],
+          },
+          {
+            heading: 'Kim sorumludur?',
+            statuteRef: 'Üretici, Dağıtıcı ve Teknoloji Platformları',
+            body: [
+              'Sorumluluk meselesi her zaman basit değildir; ancak kural olarak içeriği yayımlayan üretici sorumlu olurken, görüntüyü yalnızca başkalarına ileten kişi de dağıtıcı sıfatıyla sorumlu tutulabilir.',
+              'Geliştiricinin doğrudan cezai iştiraki ise ulusal mevzuata, bilgi sahibi olmasına ve kastına bağlıdır.',
+            ],
+          },
+        ],
+        faq: {
+          title: 'Sıkça Sorulan Sorular',
+          items: [
+            {
+              question: 'Birinin yapay zekâ deepfake’ini üretmek yasa dışı mıdır?',
+              answer: [
+                'Ülkeye ve eyleme bağlıdır. Kişisel amaçlı görüntü üretimi tek başına nadiren cezalandırılır; ancak AB’de bu amaçla geliştirilen yapay zekâ sistemleri 2 Aralık 2026’dan itibaren yasaktır ve yayımlama, tehdit ile şantaj yaygın şekilde cezalandırılır.',
+              ],
+            },
+            {
+              question: 'Gürcistan’da yapay zekâ ile üretilmiş deepfake paylaşmak suç mudur?',
+              answer: [
+                'Gürcistan mevzuatında sentetik +18 görüntüler için ayrıca açıkça düzenlenmiş müstakil bir ceza normu henüz bulunmamaktadır. Buna rağmen paylaşım ile buna eşlik eden tehdit ve şantaj eylemleri genel hükümler kapsamında cezalandırılabilir.',
+              ],
+            },
+            {
+              question: 'AB AI Act deepfake mahrem görüntüleri yasaklıyor mu?',
+              answer: [
+                'Evet; tanınabilir bir kişinin gerçekçi mahrem görüntülerini açık rızası olmadan üreten veya değiştiren yapay zekâ sistemlerini yasaklar.',
+              ],
+            },
+            {
+              question: 'Deepfake mağduru ne yapmalıdır?',
+              answer: [
+                'Delilleri (ekran görüntüleri, mesajlar, tarihler) saklamalı, tehdit mesajlarını silmemeli, vakit kaybetmeden kolluk kuvvetlerine ve platforma başvurmalı ve **haklarının etkin korunması için zamanında** [**bize başvurmalıdır.**](/practice-areas/criminal-defense)',
+              ],
+            },
+          ],
+        },
+        closingTitle: 'Ceza Savunması ve Mağdur Haklarının Korunması',
+        closingNote:
+          '**GLC Law Company**, Tiflis ve Batum’da [ceza hukuku savunması ve mahkeme temsili](/practice-areas/criminal-defense) sunmaktadır. Deepfake şantajı, tehdit veya özel hayatın ihlaliyle karşılaştıysanız derhal +995 599 27 77 94 numarasından bizimle iletişime geçin.\n\nCeza hukuku alanındaki diğer yayınlarımızı da inceleyebilirsiniz: [Ağır Yaralama Suçlamasında Sanık Duruşma Salonundan Serbest Bırakıldı](/blogs/grave-bodily-harm-charge-defendant-released) ve [Gürcistan’da Uyuşturucu Suçları](/blogs/drug-offences-in-georgia).',
+        statutorySummary:
+          'Bu yayın genel bilgilendirme amaçlıdır ve bireysel hukuki tavsiye yerine geçmez. Uluslararası düzenlemeler ve Gürcistan Ceza Kanunu hükümleri 6 Aralık 2026 itibarıyla yürürlükteki şekliyle esas alınmıştır.',
       },
     },
   },

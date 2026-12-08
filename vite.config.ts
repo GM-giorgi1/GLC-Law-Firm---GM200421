@@ -51,8 +51,10 @@ interface ParsedBlogMeta {
   slug: string;
   category: string;
   title: string;
+  seoTitle?: string;
   excerpt: string;
   image: string;
+  alt?: string;
   publishedDate?: string;
   schemaType: 'BlogPosting' | 'NewsArticle';
   intro: string;
@@ -66,7 +68,7 @@ interface ParsedBlogMeta {
 
 function stripMarkdownPlain(text: string): string {
   return text
-    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)/g, '$1')
+    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)(?:[^()\s]+|\([^()\s]*\))+)\)/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
@@ -206,9 +208,11 @@ function parseBlogsFromSource(rootDir: string): ParsedBlogMeta[] {
     const publishedDateMatch = block.match(/publishedDate:\s*['"]([^'"]+)['"]/);
     const schemaTypeMatch = block.match(/schemaType:\s*['"](BlogPosting|NewsArticle)['"]/);
     const geoTitleMatch = block.match(/title:\s*\{[\s\S]*?GEO:\s*(['"])((?:\\.|(?!\1).)*)\1/);
+    const geoSeoTitleMatch = block.match(/seoTitle:\s*\{[\s\S]*?GEO:\s*(['"])((?:\\.|(?!\1).)*)\1/);
     const geoExcerptMatch = block.match(/excerpt:\s*\{[\s\S]*?GEO:\s*(['"])((?:\\.|(?!\1).)*)\1/);
     const ogImageMatch = block.match(/ogImage:\s*['"]([^'"]+)['"]/);
     const imageMatch = ogImageMatch || block.match(/image:\s*['"]([^'"]+)['"]/);
+    const altMatch = extractStringField(block, 'alt');
 
     let geoBlock = '';
     const contentGeoMatch = block.match(/content:\s*\{[\s\S]*?GEO:\s*\{/);
@@ -268,10 +272,12 @@ function parseBlogsFromSource(rootDir: string): ParsedBlogMeta[] {
       slug,
       category: categoryMatch?.[1] || 'სამართალი',
       title: geoTitleMatch ? decodeJsStringLiteral(geoTitleMatch[2]) : 'GLC Law Company - სამართლებრივი პუბლიკაცია',
+      seoTitle: geoSeoTitleMatch ? decodeJsStringLiteral(geoSeoTitleMatch[2]) : undefined,
       excerpt: geoExcerptMatch
         ? decodeJsStringLiteral(geoExcerptMatch[2])
         : 'პრაქტიკული სამართლებრივი ანალიზი და საკანონმდებლო განმარტებები GLC Law Company-ისგან.',
       image: imageMatch?.[1] || '/GM7.webp',
+      alt: altMatch,
       publishedDate: publishedDateMatch?.[1],
       schemaType: (schemaTypeMatch?.[1] as 'BlogPosting' | 'NewsArticle' | undefined) || 'BlogPosting',
       intro,
@@ -363,6 +369,7 @@ interface StaticRouteSpec {
 const PUBLIC_WEBP_ASSET_MAP: Record<string, string> = {
   '/HERO_GUBE.jpeg': '/HERO_GUBE.webp',
   '/CRIM.jpg': '/CRIM.webp',
+  '/F.jpg': '/F.webp',
   '/criminalhero.png': '/criminalhero.webp',
   '/family.png': '/family.webp',
   '/realestate0.png': '/realestate0.webp',
@@ -491,7 +498,7 @@ function renderRichInlineHtml(text: string): string {
     .replace(/>/g, '&gt;');
 
   const withLinks = escaped.replace(
-    /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g,
+    /\[([^\]]+)\]\(((?:https?:\/\/|\/)(?:[^()\s]+|\([^()\s]*\))+)\)/g,
     (_m, label: string, url: string) => {
       const safeHref = escapeHtmlAttr(url);
       if (url.startsWith('/')) {
@@ -778,7 +785,7 @@ function buildBlogListVisualShell(blogs: ParsedBlogMeta[]): string {
           .map(
             (b) => `<article class="bg-[#121214] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
               <a href="/blogs/${b.slug}" class="block relative aspect-[16/10] bg-[#0B0B0D] overflow-hidden">
-                <img src="${escapeHtmlAttr(resolvePublicWebpPath(b.image))}" alt="${escapeHtmlAttr(b.title)}" decoding="async" class="w-full h-full object-cover" />
+                <img src="${escapeHtmlAttr(resolvePublicWebpPath(b.image))}" alt="${escapeHtmlAttr(b.alt || b.title)}" decoding="async" class="w-full h-full object-cover" />
               </a>
               <div class="p-6 flex-1 flex flex-col justify-between gap-4">
                 <div>
@@ -903,7 +910,7 @@ function buildBlogPostVisualShell(b: ParsedBlogMeta, blogs: ParsedBlogMeta[]): s
         <h1 class="font-inter-tight font-semibold text-2xl sm:text-4xl lg:text-[38px] leading-tight text-white mb-5">${escapeHtmlAttr(b.title)}</h1>
         <p class="text-sm sm:text-base lg:text-lg text-gray-300 font-inter-tight leading-relaxed mb-8">${escapeHtmlAttr(b.excerpt)}</p>
         <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#D3AF37]/25 bg-[#121214] shadow-[0_20px_50px_rgba(0,0,0,0.65)] mb-10">
-          <img src="${escapeHtmlAttr(coverWebp)}" alt="${escapeHtmlAttr(b.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
+          <img src="${escapeHtmlAttr(coverWebp)}" alt="${escapeHtmlAttr(b.alt || b.title)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
         </div>
         <div class="p-6 sm:p-8 rounded-2xl bg-[#141515] border-l-4 border-[#D3AF37] mb-12 text-base sm:text-lg text-white/90 leading-relaxed space-y-3.5">
           ${introParagraphs}
@@ -1582,7 +1589,7 @@ function staticPrerenderPlugin(): Plugin {
           return {
             outFile: `blogs/${b.slug}.html`,
             canonicalPath: `/blogs/${b.slug}`,
-            title: `${b.title} | GLC Law Company`,
+            title: b.seoTitle || `${b.title} | GLC Law Company`,
             description: b.excerpt,
             ogType: 'article' as const,
             ogImage: b.image.startsWith('/.tempmediaStorage/') ? `/${path.basename(b.image)}` : b.image,

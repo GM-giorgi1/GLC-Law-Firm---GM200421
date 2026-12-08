@@ -79,8 +79,11 @@ function upsertJsonLd(data?: Record<string, unknown> | Array<Record<string, unkn
 }
 
 export function normalizeCanonicalUrl(path: string): string {
-  if (!path || path === '/') return `${SITE_URL}/`;
-  const cleaned = path.split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
+  const raw = (path || '/').split('#')[0].split('?')[0];
+  const cleaned = raw.replace(/\/+$/, '').toLowerCase();
+  if (!cleaned || cleaned === '/index' || cleaned === '/index.html') {
+    return `${SITE_URL}/`;
+  }
   return `${SITE_URL}${cleaned.startsWith('/') ? cleaned : `/${cleaned}`}`;
 }
 
@@ -177,6 +180,13 @@ export default function SeoHead({
     : `${SITE_URL}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`;
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname.toLowerCase() === 'www.glclaw.ge') {
+      window.location.replace(
+        `${SITE_URL}${window.location.pathname}${window.location.search}${window.location.hash}`
+      );
+      return;
+    }
+
     document.title = title;
 
     upsertMeta('name', 'description', description);

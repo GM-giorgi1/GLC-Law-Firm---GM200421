@@ -10,6 +10,7 @@ export interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 const PUBLIC_WEBP_SOURCES: Record<string, string> = {
   '/CRIM.jpg': '/CRIM.webp',
+  '/F.jpg': '/F.webp',
   '/HERO_GUBE.jpeg': '/HERO_GUBE.webp',
   '/GUBE.jpeg': '/GUBE.webp',
   '/GUBE1.jpeg': '/GUBE1.webp',
